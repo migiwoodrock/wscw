@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>World Swimming Club — Dive into the heat</title>
+<meta name="description" content="World Swimming Club — Dive into the heat. Limited drops, streetwear for the night.">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="World Swimming Club — Dive into the heat">
+<meta property="og:description" content="Endemic Hoodie · Drop 01. Limited drops, streetwear for the night.">
+<meta property="og:image" content="https://YOUR-SITE-ADDRESS/og-image.png">
+<meta property="og:url" content="https://YOUR-SITE-ADDRESS/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style id="css">
@@ -373,7 +382,7 @@ body:not([data-cur="KRW"]) .cnote{display:block}
 .ptx select{background:#000;color:var(--bone);border:1px solid var(--ash);padding:9px 11px;font:inherit}
 .inum{width:90px;background:#000;color:var(--bone);border:1px solid var(--ash);padding:6px;font:inherit}
 .mute{color:var(--ash);font-size:13px}
-#intro .lg img{width:calc(min(52vh,72vw) * var(--k-intro,1)) !important}.gl{width:calc(min(25vh,48vw) * var(--k-gate,1)) !important}.s2 img{width:calc(min(38vh,56vw) * var(--k-slide,1)) !important}.logo img{width:calc(52px * var(--k-head,1)) !important;height:calc(52px * var(--k-head,1)) !important}footer .fl img:first-child{width:calc(72px * var(--k-foot,1)) !important}</style>
+#intro .lg img{width:calc(min(52vh,72vw) * var(--k-intro,1)) !important}.gl{width:calc(min(25vh,48vw) * var(--k-gate,1)) !important}.s2 img{width:calc(min(38vh,56vw) * var(--k-slide,1)) !important}.logo img{width:calc(52px * var(--k-head,1)) !important;height:calc(52px * var(--k-head,1)) !important}footer .fl img:first-child{width:calc(72px * var(--k-foot,1)) !important}#v-admin.ov{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(560px,100vw);height:100vh;overflow:auto;z-index:45;background:#0b0b0b;border-left:1px solid var(--ember);padding:70px 20px 90px;box-sizing:border-box;box-shadow:-12px 0 32px rgba(0,0,0,.55)}#v-admin.ov .acard{max-width:none}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -381,7 +390,7 @@ body:not([data-cur="KRW"]) .cnote{display:block}
 <header>
   <a class="logo" href="#top" data-gate="" aria-label="World Swimming Club"><img data-img="main" alt="World Swimming Club logo"></a>
   <nav>
-    <div class="links" id="links"><a href="#top" data-v="home" data-i="navMain"></a><a href="#shop" data-v="shop" data-i="navProd"></a><a href="#club" data-v="club" data-i="nav2"></a><a href="#my" data-v="my" data-i="navMy"></a><a href="#login" data-v="login" id="navLog" data-i="navLogin"></a></div>
+    <div class="links" id="links"><a href="#top" data-v="home" data-i="navMain"></a><a id="navProd" href="#shop" data-v="shop" data-i="navProd"></a><a id="navClub" href="#club" data-v="club" data-i="nav2"></a><a id="navMy" href="#my" data-v="my" data-i="navMy"></a><a href="#login" data-v="login" id="navLog" data-i="navLogin"></a></div>
     <div class="lang" role="group" aria-label="Language">
       <button data-l="en" aria-pressed="true">EN</button>
       <button data-l="ja" aria-pressed="false">日本語</button>
@@ -625,8 +634,8 @@ loadHero(CFG);
 /* ---------- inventory, sale status, manual orders ---------- */
 const INVSZ=['S','M','L','XL'];
 const IV={
-en:{word:"Word",wordL:"Word",descL:"Description",startL:"Start time (seconds)",introH:"Intro animation",introP:"Edit the three intro words, their descriptions and when each one appears (in seconds from the start). Use the tabs for language.",logoAt:"Logo appears at (seconds)",logoH:"Logo sizes",logoP:"Size of each logo in percent. 100% is the default size.",lgIntro:"Intro logo",lgGate:"Entrance logo",lgSlide:"Hero logo slide",lgHead:"Header logo",lgFoot:"Footer logo",wonL:"Discount (KRW)",soldOut:"Sold out",invH:"Inventory & orders",invP:"Set stock, size status and sale % for each color and size. Stock at 0 is sold out automatically. Changes go live after Save & publish.",colorsL:"Colors (comma separated)",size:"Size",status:"Status",sale:"Sale %",stock:"Stock",color:"Color",on:"On sale",sold:"Sold out",auto:"Sold out (stock 0)",ok:"In stock",ordH:"Manual order entry",ordP:"Record an order received outside this site (phone, DM, store). Stock goes down automatically.",product:"Product",qty:"Qty",memo:"Memo",ordAdd:"Record order",ordBad:"Check the color name, size, quantity and stock.",ordLog:"Order log",csvO:"Download orders (CSV)",csvS:"Download stock (CSV)",date:"Date",total:"Total",none:"No orders recorded yet.",note:"Orders placed on this site stay in each visitor's own browser, so they do not appear here. For now, record them with manual entry."},
-ja:{word:"語",wordL:"語",descL:"説明",startL:"表示タイミング(秒)",introH:"イントロアニメーション",introP:"イントロの3つの語、説明文、表示されるタイミング(開始からの秒数)を編集できます。言語はタブで切り替えます。",logoAt:"ロゴが表示される時間(秒)",logoH:"ロゴのサイズ",logoP:"各ロゴのサイズを%で指定します。100%が標準です。",lgIntro:"イントロのロゴ",lgGate:"入口のロゴ",lgSlide:"ヒーローのロゴ",lgHead:"ヘッダーのロゴ",lgFoot:"フッターのロゴ",wonL:"割引額(KRW)",soldOut:"SOLD OUT",invH:"在庫・注文管理",invP:"色とサイズごとに在庫数、サイズの状態、セール率を設定します。在庫が0になると自動で SOLD OUT になります。変更は「保存して公開」の後に反映されます。",colorsL:"カラー（カンマ区切り）",size:"サイズ",status:"状態",sale:"セール率(%)",stock:"在庫",color:"カラー",on:"販売中",sold:"SOLD OUT",auto:"SOLD OUT（在庫0）",ok:"在庫あり",ordH:"注文の手入力",ordP:"電話・DM・店頭など、サイトの外で受けた注文を記録します。在庫は自動で減ります。",product:"商品",qty:"数量",memo:"メモ",ordAdd:"注文を記録",ordBad:"カラー名、サイズ、数量、在庫を確認してください。",ordLog:"注文履歴",csvO:"注文を保存（CSV）",csvS:"在庫を保存（CSV）",date:"日時",total:"合計",none:"まだ注文はありません。",note:"サイトで行われた注文は各訪問者のブラウザにだけ残るため、ここには表示されません。今は手入力で記録してください。"}
+en:{menuH:"Main menu",menuP:"Choose which items appear in the top menu.",mProd:"Products",mClub:"The Club",mMy:"My Page",editOn:"Edit site",editOff:"Close editor",word:"Word",wordL:"Word",descL:"Description",startL:"Start time (seconds)",introH:"Intro animation",introP:"Edit the three intro words, their descriptions and when each one appears (in seconds from the start). Use the tabs for language.",logoAt:"Logo appears at (seconds)",logoH:"Logo sizes",logoP:"Size of each logo in percent. 100% is the default size.",lgIntro:"Intro logo",lgGate:"Entrance logo",lgSlide:"Hero logo slide",lgHead:"Header logo",lgFoot:"Footer logo",wonL:"Discount (KRW)",soldOut:"Sold out",invH:"Inventory & orders",invP:"Set stock, size status and sale % for each color and size. Stock at 0 is sold out automatically. Changes go live after Save & publish.",colorsL:"Colors (comma separated)",size:"Size",status:"Status",sale:"Sale %",stock:"Stock",color:"Color",on:"On sale",sold:"Sold out",auto:"Sold out (stock 0)",ok:"In stock",ordH:"Manual order entry",ordP:"Record an order received outside this site (phone, DM, store). Stock goes down automatically.",product:"Product",qty:"Qty",memo:"Memo",ordAdd:"Record order",ordBad:"Check the color name, size, quantity and stock.",ordLog:"Order log",csvO:"Download orders (CSV)",csvS:"Download stock (CSV)",date:"Date",total:"Total",none:"No orders recorded yet.",note:"Orders placed on this site stay in each visitor's own browser, so they do not appear here. For now, record them with manual entry."},
+ja:{menuH:"メインメニュー",menuP:"上部メニューに表示する項目を選びます。",mProd:"プロダクト",mClub:"ザ・クラブ",mMy:"マイページ",editOn:"サイトを編集",editOff:"編集を閉じる",word:"語",wordL:"語",descL:"説明",startL:"表示タイミング(秒)",introH:"イントロアニメーション",introP:"イントロの3つの語、説明文、表示されるタイミング(開始からの秒数)を編集できます。言語はタブで切り替えます。",logoAt:"ロゴが表示される時間(秒)",logoH:"ロゴのサイズ",logoP:"各ロゴのサイズを%で指定します。100%が標準です。",lgIntro:"イントロのロゴ",lgGate:"入口のロゴ",lgSlide:"ヒーローのロゴ",lgHead:"ヘッダーのロゴ",lgFoot:"フッターのロゴ",wonL:"割引額(KRW)",soldOut:"SOLD OUT",invH:"在庫・注文管理",invP:"色とサイズごとに在庫数、サイズの状態、セール率を設定します。在庫が0になると自動で SOLD OUT になります。変更は「保存して公開」の後に反映されます。",colorsL:"カラー（カンマ区切り）",size:"サイズ",status:"状態",sale:"セール率(%)",stock:"在庫",color:"カラー",on:"販売中",sold:"SOLD OUT",auto:"SOLD OUT（在庫0）",ok:"在庫あり",ordH:"注文の手入力",ordP:"電話・DM・店頭など、サイトの外で受けた注文を記録します。在庫は自動で減ります。",product:"商品",qty:"数量",memo:"メモ",ordAdd:"注文を記録",ordBad:"カラー名、サイズ、数量、在庫を確認してください。",ordLog:"注文履歴",csvO:"注文を保存（CSV）",csvS:"在庫を保存（CSV）",date:"日時",total:"合計",none:"まだ注文はありません。",note:"サイトで行われた注文は各訪問者のブラウザにだけ残るため、ここには表示されません。今は手入力で記録してください。"}
 };
 let INV={},ORD=[],selc={};
 const invDefColors=i=>P[i].k==='jkt'?['Charcoal']:['Black'];
@@ -801,6 +810,7 @@ function introChange(t){
  else if(t.dataset.iat!==undefined){const k=+t.dataset.iat;INTRO.at[k]=clampN(t.value,0,10,INTRO.at[k])}
  else if(t.dataset.ila!==undefined){INTRO.la=clampN(t.value,0,10,INTRO.la)}
  else if(t.dataset.lk!==undefined){LOGO[t.dataset.lk]=Math.round(clampN(t.value,30,200,100));applyLogo()}
+ else if(t.dataset.menu!==undefined){MENU[t.dataset.menu]=t.checked;applyMenu()}
  else return false;
  markDirty();paint();renderAdmin();return true;
 }
@@ -817,7 +827,7 @@ function introCard(){
   ${words}
   <label>${v.logoAt}<input type="number" min="0" max="10" step="0.1" data-ila value="${INTRO.la}" class="inum"></label>
   <h4 style="margin-top:18px">${v.logoH}</h4><p>${v.logoP}</p>
-  <div style="display:flex;flex-wrap:wrap;gap:6px">${logos}</div></div>`;
+  <div style="display:flex;flex-wrap:wrap;gap:6px">${logos}</div><h4 style="margin-top:18px">${v.menuH}</h4><p>${v.menuP}</p><div style="display:flex;gap:18px;flex-wrap:wrap">${[["prod",v.mProd],["club",v.mClub],["my",v.mMy]].map(x=>`<label style="font-size:13px;font-weight:700"><input type="checkbox" data-menu="${x[0]}" ${MENU[x[0]]?"checked":""}> ${x[1]}</label>`).join("")}</div></div>`;
 }
 document.addEventListener('click',e=>{
  if(!adminOK)return;
@@ -825,7 +835,26 @@ document.addEventListener('click',e=>{
  if(b){introLang=b.dataset.ial;renderAdmin()}
 });
 
-loadIntro(CFG);loadLogo(CFG);applyLogo();
+/* ---------- menu visibility + on-site editor overlay ---------- */
+let MENU={prod:true,club:true,my:true};
+function loadMenu(c){const s=(c&&c.menu)||{};MENU={prod:s.prod!==false,club:s.club!==false,my:s.my!==false}}
+function applyMenu(){
+ const set=(id,on)=>{const el=document.getElementById(id);if(el)el.hidden=!on};
+ set('navProd',MENU.prod);set('navClub',MENU.club);set('navMy',MENU.my);
+}
+function openEditor(){
+ const v=$('v-admin');v.classList.add('ov');v.hidden=false;renderAdmin();
+}
+function closeEditor(){
+ const v=$('v-admin');v.classList.remove('ov');v.hidden=true;
+}
+document.addEventListener('click',e=>{
+ if(!adminOK)return;
+ const o=e.target.closest('[data-ed]');if(!o)return;
+ if(o.dataset.ed==='open')openEditor();else closeEditor();
+});
+
+loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();
 const heroList=()=>{const l=HS.list.filter(x=>x.on!==0&&x.on!==false);return l.length?l:HS.list.slice(0,1)};
 let lang='en',n=0,tt,cur=0,timer,vt,user=null,lt='in',curView='home',lastView='home';
 const vid={home:'top',shop:'v-shop',club:'v-club',my:'v-my',login:'v-login',cart:'v-cart',admin:'v-admin'};
@@ -1018,7 +1047,7 @@ function renderPages(){
 function showView(name){if(!vid[name])return;
  if(dI!==null){dI=null;clearTimeout(it);$('intro').hidden=true;document.body.style.overflow='';$('detail').hidden=true}
  Object.values(vid).forEach(id=>$(id).hidden=true);
- $(vid[name]).hidden=false;curView=name;
+ $(vid[name]).hidden=false;curView=name;if(document.getElementById('v-admin').classList.contains('ov'))document.getElementById('v-admin').hidden=false;
  $('links').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');$('rates').hidden=true;$('mp').hidden=true;
  if(name==='club'||name==='my'||name==='login'||name==='cart')renderPages();
  if(name==='admin')renderAdmin();
@@ -1321,7 +1350,7 @@ async function ghPut(path,b64,msg,sha){
 async function ghSave(){
  if(busy||!adminOK||!GH)return;busy=true;const a=AT();setMsg(a.saving);
  try{
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.ht=HTR;draft.hs=HS;
   const cfg=clone(draft),files=[],MIME={'image/webp':'webp','image/jpeg':'jpg','image/png':'png','video/mp4':'mp4','video/webm':'webm','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/aac':'aac','audio/webm':'webm'};
   let n=0;
   const walk=o=>{for(const k in o){const v=o[k];
@@ -1392,7 +1421,7 @@ function renderBar(){
  const el=$('abar'),a=AT();
  if(!adminOK){el.hidden=true;return}
  el.hidden=false;
- el.innerHTML=`<b>ADMIN</b><span>${dirty?a.dirty:''}</span><span id="abs" style="color:#fff">${escH(adMsg||'')}</span><button data-v="admin">${a.editor}</button><button class="sv" data-ad="save">${a.save}</button><button data-ad="exit">${a.exit}</button>`;
+ el.innerHTML=`<b>ADMIN</b><span>${dirty?a.dirty:''}</span><span id="abs" style="color:#fff">${escH(adMsg||'')}</span><button data-ed="open">${a.editor}</button><button class="sv" data-ad="save">${a.save}</button><button data-ad="exit">${a.exit}</button>`;
 }
 function applyHeroPos(){const c=draft||CFG,h=$('hero');h.dataset.hx=c.hero.h;h.dataset.hy=c.hero.v}
 function applyLayout(){
@@ -1402,7 +1431,7 @@ function applyLayout(){
 function discardDraft(silent){
  draft=clone(CFG);dirty=false;
  Object.keys(IMG).forEach(k=>delete IMG[k]);Object.assign(IMG,CFG.img);CLIPS=draft.clips;
- loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
+ loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
  applyLayout();applyHeroPos();paint();renderBar();renderMusic();if(!silent)renderAdmin();
 }
 function renderAdmin(){
@@ -1412,7 +1441,7 @@ function renderAdmin(){
   return;
  }
  const sec=(k)=>a.secs[k];
- el.innerHTML=`<h1 class="disp t">${a.title}</h1><p class="lead">${a.ok}</p>
+ el.innerHTML=`<h1 class="disp t">${a.title}</h1><p class="lead">${a.ok}</p><p><button class="ubtn" data-ed="close">${a.exit==="Exit admin"?"Close editor":"編集を閉じる"}</button></p>
  <div class="acard"><h4>${a.vidH}</h4><p>${a.vidP}</p><video src="${draft.img.vid||''}" muted controls playsinline></video><label class="ubtn">${a.rep}<input type="file" accept="video/*" data-up="vid" hidden></label></div>
  <div class="acard"><h4>${a.lgH}</h4><p>${a.lgP}</p><div class="photos"><div class="photo"><img src="${draft.img.main}" alt="" style="background:#000"><span>${a.lgMain}</span><label class="ubtn">${a.rep}<input type="file" accept="image/*" data-up="main" hidden></label></div><div class="photo"><img src="${draft.img.sub}" alt="" style="background:#000"><span>${a.lgSub}</span><label class="ubtn">${a.rep}<input type="file" accept="image/*" data-up="sub" hidden></label></div></div></div>
  <div class="acard"><h4>${a.phH}</h4><p>${a.phP}</p>${P.map((p,i)=>`<div class="photos"><b style="flex:0 0 100%">${PNAMES[i]}</b>
@@ -1516,7 +1545,7 @@ async function savePublish(){
  if(busy||!adminOK)return;busy=true;const a=AT();let mb='';setMsg(a.saving);
  try{
   const art=window.claude&&window.claude.use?await window.claude.use('artifact'):null;if(!art)throw{code:'not_writer'};
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.ht=HTR;draft.hs=HS;
   const html=buildHtml(draft);mb=(html.length/1048576).toFixed(1);
   try{sessionStorage.setItem('wsc-admin','1')}catch(e){}
   setMsg(a.saving+' ('+mb+' MB)');
