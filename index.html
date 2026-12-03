@@ -10,8 +10,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="World Swimming Club — Dive into the heat">
 <meta property="og:description" content="Endemic Hoodie · Drop 01. Limited drops, streetwear for the night.">
-<meta property="og:image" content="https://wscproject.com/og-image.png">
-<meta property="og:url" content="https://wscproject.com/">
+<meta property="og:image" content="https://YOUR-GITHUB-ADDRESS/og-image.png">
+<meta property="og:url" content="https://YOUR-GITHUB-ADDRESS/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -960,7 +960,7 @@ function renderDetail(){
  else if(dTab==='r')body=`<div class="sum"><b>${avg.toFixed(1)}</b> <span class="st">${stars(Math.round(avg))}</span> <span>${d.revN(rv.length)}</span></div>`
   +rv.map(x=>`<div class="rev"><div><span class="st">${stars(x.r)}</span> <b>${esc(x.a)}</b>${x.sample?`<em>${d.sample}</em>`:''}</div><p>${esc(x.t)}</p></div>`).join('')
   +`<form id="rf" class="rf" novalidate><h4>${d.wr}</h4><label>${d.fName}<input id="rn" type="text" maxlength="40"></label><label>${d.fRate}<select id="rr">${[5,4,3,2,1].map(k=>`<option value="${k}">${'★'.repeat(k)}</option>`).join('')}</select></label><label>${d.fText}<textarea id="rt" rows="4" maxlength="500"></textarea></label><button class="btn" type="submit">${d.fSend}</button><div class="msg" id="rm" role="status"></div><small>${d.noteRev}</small></form>`;
- else body=`<h4>${d.cH}</h4><p>${d.cP}</p><table class="ct">${[[d.coName,'World Swimming Club'],[d.rep,d.tba],[d.reg,d.tba],[d.addr,d.tba],[d.mail,'support@wscproject.com']].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`;
+ else body=`<h4>${d.cH}</h4><p>${d.cP}</p><table class="ct">${[[d.coName,'World Swimming Club'],[d.rep,d.tba],[d.reg,d.tba],[d.addr,d.tba],[d.mail,'support@worldswimmingclub.example']].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`;
  $('detail').innerHTML=`<button class="back" data-back>← ${d.back}</button>${adminOK?`<button class="ubtn" data-edit="1" style="margin-left:14px">${edOpen?"Close edit":"Edit"}</button>`:''}
  <div class="dgrid"><div class="stage"><img src="${IMG[p.k+'B']}" alt="${t.n}"><span class="cap">${d.figBack}</span></div>
  <div class="di"><h1 class="disp">${t.n}</h1><div class="price" data-pr="${effPr(i)}">${won(effPr(i))}</div><div class="cnote">${d.curNote}</div><div class="sum"><span class="st">${stars(Math.round(avg))}</span> ${avg.toFixed(1)} · ${d.revN(rv.length)}</div><p>${t.d}</p>
