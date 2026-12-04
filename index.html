@@ -10,8 +10,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="World Swimming Club — Dive into the heat">
 <meta property="og:description" content="Endemic Hoodie · Drop 01. Limited drops, streetwear for the night.">
-<meta property="og:image" content="https://YOUR-GITHUB-ADDRESS/og-image.png">
-<meta property="og:url" content="https://YOUR-GITHUB-ADDRESS/">
+<meta property="og:image" content="https://migiwoodrock.github.io/worldswimmingclubpj/og-image.png">
+<meta property="og:url" content="https://migiwoodrock.github.io/worldswimmingclubpj/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -382,7 +382,7 @@ body:not([data-cur="KRW"]) .cnote{display:block}
 .ptx select{background:#000;color:var(--bone);border:1px solid var(--ash);padding:9px 11px;font:inherit}
 .inum{width:90px;background:#000;color:var(--bone);border:1px solid var(--ash);padding:6px;font:inherit}
 .mute{color:var(--ash);font-size:13px}
-#intro .lg img{width:calc(min(52vh,72vw) * var(--k-intro,1)) !important}.gl{width:calc(min(25vh,48vw) * var(--k-gate,1)) !important}.s2 img{width:calc(min(38vh,56vw) * var(--k-slide,1)) !important}.logo img{width:calc(52px * var(--k-head,1)) !important;height:calc(52px * var(--k-head,1)) !important}footer .fl img:first-child{width:calc(72px * var(--k-foot,1)) !important}#v-admin.ov{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(560px,100vw);height:100vh;overflow:auto;z-index:45;background:#0b0b0b;border-left:1px solid var(--ember);padding:70px 20px 90px;box-sizing:border-box;box-shadow:-12px 0 32px rgba(0,0,0,.55)}#v-admin.ov .acard{max-width:none}</style>
+#intro .lg img{width:calc(min(52vh,72vw) * var(--k-intro,1)) !important}.gl{width:calc(min(25vh,48vw) * var(--k-gate,1)) !important}.s2 img{width:calc(min(38vh,56vw) * var(--k-slide,1)) !important}.logo img{width:calc(52px * var(--k-head,1)) !important;height:calc(52px * var(--k-head,1)) !important}footer .fl img:first-child{width:calc(72px * var(--k-foot,1)) !important}#v-admin.ov{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(560px,100vw);height:100vh;overflow:auto;z-index:45;background:#0b0b0b;border-left:1px solid var(--ember);padding:70px 20px 90px;box-sizing:border-box;box-shadow:-12px 0 32px rgba(0,0,0,.55)}#v-admin.ov .acard{max-width:none}#catLinks{display:contents}#catLinks a{text-decoration:none}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -390,7 +390,7 @@ body:not([data-cur="KRW"]) .cnote{display:block}
 <header>
   <a class="logo" href="#top" data-gate="" aria-label="World Swimming Club"><img data-img="main" alt="World Swimming Club logo"></a>
   <nav>
-    <div class="links" id="links"><a href="#top" data-v="home" data-i="navMain"></a><a id="navProd" href="#shop" data-v="shop" data-i="navProd"></a><a id="navClub" href="#club" data-v="club" data-i="nav2"></a><a id="navMy" href="#my" data-v="my" data-i="navMy"></a><a href="#login" data-v="login" id="navLog" data-i="navLogin"></a></div>
+    <div class="links" id="links"><a href="#top" data-v="home" data-i="navMain"></a><a id="navProd" href="#shop" data-v="shop" data-i="navProd"></a><span id="catLinks"></span><a id="navClub" href="#club" data-v="club" data-i="nav2"></a><a id="navMy" href="#my" data-v="my" data-i="navMy"></a><a href="#login" data-v="login" id="navLog" data-i="navLogin"></a></div>
     <div class="lang" role="group" aria-label="Language">
       <button data-l="en" aria-pressed="true">EN</button>
       <button data-l="ja" aria-pressed="false">日本語</button>
@@ -855,6 +855,79 @@ document.addEventListener('click',e=>{
 });
 
 loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();
+/* ---------- categories, menu text, category pages ---------- */
+let CATS=[],PCAT={},MTX={},catFilter=null;
+const MTXK=['navProd','nav2','navMy','navLogin'];
+const MTX0={en:{navProd:'Products',nav2:'The Club',navMy:'My Page',navLogin:'Login'},ja:{navProd:'プロダクト',nav2:'クラブ',navMy:'マイページ',navLogin:'ログイン'}};
+const DEFPC=['hoodie','hoodie','hoodie','bottom','outer'];
+function loadCats(c){
+ const src=(c&&Array.isArray(c.cats)&&c.cats.length)?c.cats:[{id:'hoodie',name:{en:'Hoodies',ja:'フーディー'}},{id:'bottom',name:{en:'Bottoms',ja:'ボトムス'}},{id:'outer',name:{en:'Outerwear',ja:'アウター'}}];
+ CATS=src.map(x=>({id:String(x.id||'').replace(/[^\w-]/g,'').slice(0,20)||('c'+Math.random().toString(36).slice(2,6)),name:{en:String((x.name&&x.name.en)||'').slice(0,30),ja:String((x.name&&x.name.ja)||'').slice(0,30)}}));
+ const pc=(c&&c.pcat)||{};
+ PCAT={};P.forEach((p,i)=>{const v=pc[i]!==undefined?pc[i]:DEFPC[i];PCAT[i]=CATS.some(x=>x.id===v)?v:CATS[0].id});
+}
+function loadMtx(c){
+ const s=(c&&c.mtx)||{};MTX={};
+ ['en','ja'].forEach(l=>{MTX[l]={};MTXK.forEach(k=>{MTX[l][k]=String((s[l]&&s[l][k])||MTX0[l][k]).slice(0,30)||MTX0[l][k];T[l][k]=MTX[l][k]})});
+}
+function renderCatNav(){
+ const el=document.getElementById('catLinks');if(!el)return;
+ el.innerHTML=CATS.map(x=>`<a href="#cat-${x.id}" data-cat="${x.id}">${escH(x.name[lang]||x.name.en||x.id)}</a>`).join('');
+}
+function applyCat(){
+ document.querySelectorAll('#shopList article.prod').forEach(a=>{a.hidden=!!catFilter&&PCAT[+a.dataset.ci]!==catFilter});
+ const h=document.querySelector('#v-shop h1');
+ if(h){const c=CATS.find(x=>x.id===catFilter);h.textContent=c?(c.name[lang]||c.name.en):T[lang].shopH}
+}
+function catChange(t){
+ if(t.dataset.cn!==undefined){
+  const[id,l]=t.dataset.cn.split('|');const c=CATS.find(x=>x.id===id);if(!c)return true;
+  c.name[l]=t.value.trim().slice(0,30)||c.name[l];renderCatNav();
+ }
+ else if(t.dataset.pcat!==undefined){PCAT[+t.dataset.pcat]=t.value}
+ else if(t.dataset.mtx!==undefined){
+  const[k,l]=t.dataset.mtx.split('|');MTX[l][k]=t.value.trim().slice(0,30)||MTX0[l][k];T[l][k]=MTX[l][k];
+ }
+ else return false;
+ markDirty();paint();renderAdmin();return true;
+}
+function catCard(){
+ const rows=CATS.map(c=>`<div class="arow"><span class="grow"><input data-cn="${c.id}|en" value="${escH(c.name.en)}" class="inum" style="width:170px"> <input data-cn="${c.id}|ja" value="${escH(c.name.ja)}" class="inum" style="width:170px"></span><button class="ubtn" data-cdel="${c.id}">Delete</button></div>`).join('');
+ const pcs=P.map((p,i)=>`<label style="display:grid;gap:4px;font-size:13px;font-weight:700">${PNAMES[i]}<select data-pcat="${i}">${CATS.map(c=>`<option value="${c.id}"${PCAT[i]===c.id?' selected':''}>${escH(c.name.en||c.id)}</option>`).join('')}</select></label>`).join('');
+ const mt=['en','ja'].map(l=>`<div class="ptx"><b>${l==='en'?'EN':'日本語'}</b>${MTXK.map(k=>`<label>${k}<input data-mtx="${k}|${l}" maxlength="30" value="${escH(MTX[l][k])}"></label>`).join('')}</div>`).join('');
+ return `<div class="acard"><h4>Categories</h4><p>Each category gets its own menu item and page. Add, rename or delete categories here. Names are shown in English (EN) and Japanese (JA).</p>
+  ${rows}
+  <div class="arow"><input id="cNew" placeholder="New category name" class="inum" style="width:220px" maxlength="30"><button class="ubtn" data-cadd>Add category</button></div>
+  <h4 style="margin-top:14px">Category for each product</h4><div class="pos">${pcs}</div>
+  <h4 style="margin-top:14px">Main menu text</h4><p>The words shown in the top menu.</p>${mt}</div>`;
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[data-v="shop"]');if(a&&!a.dataset.cat)catFilter=null;
+},true);
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-cat]');
+ if(c){e.preventDefault();catFilter=c.dataset.cat;showView('shop');return}
+ if(!adminOK)return;
+ if(e.target.closest('[data-cadd]')){
+  const v=(document.getElementById('cNew').value||'').trim().slice(0,30);if(!v)return;
+  CATS.push({id:'c'+Date.now().toString(36),name:{en:v,ja:v}});
+  markDirty();paint();renderAdmin();return;
+ }
+ const d=e.target.closest('[data-cdel]');
+ if(d){
+  const id=d.dataset.cdel;
+  if(CATS.length<=1){toast('Keep at least one category');return}
+  CATS=CATS.filter(x=>x.id!==id);
+  P.forEach((p,i)=>{if(PCAT[i]===id)PCAT[i]=CATS[0].id});
+  if(catFilter===id)catFilter=null;
+  markDirty();paint();renderAdmin();return;
+ }
+});
+function imgStyle(x){
+ return `object-fit:${x.fit==='contain'?'contain':'cover'};object-position:${(x.px==null?50:x.px)}% ${(x.py==null?50:x.py)}%;transform:scale(${((x.sc||100)/100)})`;
+}
+
+loadCats(CFG);loadMtx(CFG);
 const heroList=()=>{const l=HS.list.filter(x=>x.on!==0&&x.on!==false);return l.length?l:HS.list.slice(0,1)};
 let lang='en',n=0,tt,cur=0,timer,vt,user=null,lt='in',curView='home',lastView='home';
 const vid={home:'top',shop:'v-shop',club:'v-club',my:'v-my',login:'v-login',cart:'v-cart',admin:'v-admin'};
@@ -880,7 +953,7 @@ function vidSlide(x){
 function imgSlide(x){
  const t=(x.txt&&(x.txt[lang]||x.txt.en))||{},lk=x.link||'shop';
  const att=lk==='club'?'href="#club" data-v="club"':/^p\d+$/.test(lk)?`href="#p${+lk.slice(1)+1}" data-open="${+lk.slice(1)}"`:'href="#shop" data-v="shop"';
- return `<div class="s im"><img class="bgi" src="${x.img}" alt=""><div class="copy">${t.h?`<h2 class="disp">${escH(t.h)}</h2>`:''}${t.s?`<p>${escH(t.s)}</p>`:''}${t.b?`<a class="btn" ${att}>${escH(t.b)}</a>`:''}</div></div>`;
+ return `<div class="s im" style="background:${x.bg||'#000000'}"><img class="bgi" src="${x.img}" alt="" style="${imgStyle(x)}"><div class="copy">${t.h?`<h2 class="disp">${escH(t.h)}</h2>`:''}${t.s?`<p>${escH(t.s)}</p>`:''}${t.b?`<a class="btn" ${att}>${escH(t.b)}</a>`:''}</div></div>`;
 }
 function slides(d){
  const sub=`<img class="sub blend" src="${IMG.sub}" alt="WSC">`;
@@ -919,7 +992,7 @@ function go(i){
   timer=setTimeout(()=>go(cur+1),HS.dur*1000);
  }
 }
-function paint(){setTimeout(()=>{if(dI!==null)renderDetail()},0);
+function paint(){renderCatNav();setTimeout(()=>{if(dI!==null)renderDetail()},0);
  const d=T[lang];document.documentElement.lang=lang;
  document.querySelectorAll('[data-img]').forEach(i=>i.src=IMG[i.dataset.img]);
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=d[e.dataset.i]);
@@ -928,12 +1001,12 @@ function paint(){setTimeout(()=>{if(dI!==null)renderDetail()},0);
  slides(d);
  $('dots').innerHTML=Array.from({length:heroList().length},(_,i)=>i).map(i=>`<button data-g="${i}" aria-label="Slide ${i+1}"></button>`).join('');
  go(cur);
- $('list').innerHTML=P.map((p,i)=>`<article class="prod"><a class="frame" href="#p${i+1}" data-open="${i}" aria-label="${d.p[i].n}"><img src="${IMG[p.k+'B']}" alt="${d.p[i].n}"></a>
+ $('list').innerHTML=P.map((p,i)=>`<article class="prod" data-ci="${i}"><a class="frame" href="#p${i+1}" data-open="${i}" aria-label="${d.p[i].n}"><img src="${IMG[p.k+'B']}" alt="${d.p[i].n}"></a>
  <div class="info"><h3 class="disp"><a href="#p${i+1}" data-open="${i}">${d.p[i].n}</a></h3><div class="price" data-pr="${effPr(i)}">${won(effPr(i))}</div><p>${d.p[i].d}</p>
  <ul>${d.p[i].s.map(x=>`<li>${x}</li>`).join('')}</ul>
  ${colorRow(i)}<div class="sizes" role="group" aria-label="${d.size}">${['S','M','L','XL'].map(s=>`${szBtn(i,s)}`).join('')}</div>
  <button class="btn" data-add="${i}">${d.add}</button><a class="lnk" href="#p${i+1}" data-open="${i}">${d.view}</a></div></article>`).join('');
- $('shopList').innerHTML=$('list').innerHTML;renderPages();
+ $('shopList').innerHTML=$('list').innerHTML;applyCat();renderPages();
 }
 $('dots').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)go(+b.dataset.g)});
 const bagClick=e=>{
@@ -1047,12 +1120,12 @@ function renderPages(){
 function showView(name){if(!vid[name])return;
  if(dI!==null){dI=null;clearTimeout(it);$('intro').hidden=true;document.body.style.overflow='';$('detail').hidden=true}
  Object.values(vid).forEach(id=>$(id).hidden=true);
- $(vid[name]).hidden=false;curView=name;if(document.getElementById('v-admin').classList.contains('ov'))document.getElementById('v-admin').hidden=false;
+ $(vid[name]).hidden=false;curView=name;if(name==='shop')applyCat();if(document.getElementById('v-admin').classList.contains('ov'))document.getElementById('v-admin').hidden=false;
  $('links').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');$('rates').hidden=true;$('mp').hidden=true;
  if(name==='club'||name==='my'||name==='login'||name==='cart')renderPages();
  if(name==='admin')renderAdmin();
  window.scrollTo(0,0);
- try{location.hash=name==='home'?'top':name}catch(e){}
+ try{location.hash=name==='shop'&&catFilter?'cat-'+catFilter:(name==='home'?'top':name)}catch(e){}
 }
 function logout(){user=null;try{localStorage.removeItem('wsc-user')}catch(e){}toast(T[lang].outOk);renderPages()}
 document.addEventListener('click',e=>{
@@ -1080,6 +1153,8 @@ $('v-login').addEventListener('submit',e=>{
 function route(){
  const h=location.hash.slice(1),m=/^p([1-5])$/.exec(h);
  if(m){if(dI!==+m[1]-1)openDetail(+m[1]-1);return}
+ if(h.startsWith('cat-')){catFilter=h.slice(4);if(curView!=='shop'||dI!==null)showView('shop');applyCat();return}
+ if(h==='shop')catFilter=null;
  const map={shop:'shop',club:'club',my:'my',login:'login',cart:'cart',admin:'admin',top:'home',drop:'home'};
  if(map[h]){if(dI!==null||curView!==map[h])showView(map[h])}
  else if(dI!==null)closeDetail();
@@ -1186,7 +1261,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- music ---------- */
-const DEFMUS=[{name:'Night Drive',g:'nightDrive'},{name:'Heat Haze',g:'heatHaze'},{name:'Deep Dive',g:'deepDive'}];
+const DEFMUS=[];
 const GENF={nightDrive,heatHaze,deepDive};
 let actx=null,master=null,genStop=null,fileAud=null,advT=null,mIdx=0,mPlaying=true,mVol=.6,tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));
 function ensureCtx(){if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=mVol;master.connect(actx.destination)}return actx}
@@ -1350,7 +1425,7 @@ async function ghPut(path,b64,msg,sha){
 async function ghSave(){
  if(busy||!adminOK||!GH)return;busy=true;const a=AT();setMsg(a.saving);
  try{
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.ht=HTR;draft.hs=HS;
   const cfg=clone(draft),files=[],MIME={'image/webp':'webp','image/jpeg':'jpg','image/png':'png','video/mp4':'mp4','video/webm':'webm','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/aac':'aac','audio/webm':'webm'};
   let n=0;
   const walk=o=>{for(const k in o){const v=o[k];
@@ -1369,7 +1444,7 @@ async function ghSave(){
   let sha;
   const g=await fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/config.js?ref='+encodeURIComponent(GH.branch),{headers:ghHeaders()});
   if(g.ok)sha=(await g.json()).sha;else if(g.status!==404){const e=new Error('github '+g.status);e.code='gh'+g.status;throw e}
-  await ghPut('config.js',b64utf8('window.__CFG='+JSON.stringify(cfg)+';\n'),'Update site config',sha);
+  for(let t=0;t<2;t++){try{await ghPut('config.js',b64utf8('window.__CFG='+JSON.stringify(cfg)+';\n'),'Update site config',sha);break}catch(e){if(e.code==='gh409'&&t===0){const g2=await fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/config.js?ref='+encodeURIComponent(GH.branch),{headers:ghHeaders()});if(g2.ok)sha=(await g2.json()).sha;continue}throw e}}
   dirty=false;renderBar();setMsg(a.ghSaved);
  }catch(e){const c=e&&e.code;setMsg((c==='gh401'?a.ghE401:(c==='gh404'||c==='gh403')?a.ghE404:(c==='gh409'||c==='gh422')?a.ghE409:a.ghEGen)+(c?' ['+c+']':''))}
  busy=false;
@@ -1431,7 +1506,7 @@ function applyLayout(){
 function discardDraft(silent){
  draft=clone(CFG);dirty=false;
  Object.keys(IMG).forEach(k=>delete IMG[k]);Object.assign(IMG,CFG.img);CLIPS=draft.clips;
- loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
+ loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();loadCats(CFG);loadMtx(CFG);renderCatNav();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
  applyLayout();applyHeroPos();paint();renderBar();renderMusic();if(!silent)renderAdmin();
 }
 function renderAdmin(){
@@ -1466,9 +1541,9 @@ function renderAdmin(){
    ${x.t==='vid'?`<label>${a.fE}<input data-sid="${x.id}" data-sk="e" maxlength="100" value="${escH(t.e||'')}"></label>`:''}<label>${a.hsHead}<input data-sid="${x.id}" data-sk="h" maxlength="120" value="${escH(t.h||'')}"></label>
    <label>${a.hsSub}<input data-sid="${x.id}" data-sk="s" maxlength="120" value="${escH(t.s||'')}"></label>
    <label>${a.hsBtn}<input data-sid="${x.id}" data-sk="b" maxlength="120" value="${escH(t.b||'')}"></label>
-   <label>${a.hsLink}<select data-sid="${x.id}" data-sk="link"><option value="shop" ${x.link==='shop'||!x.link?'selected':''}>${a.hsLShop}</option><option value="club" ${x.link==='club'?'selected':''}>${a.hsLClub}</option>${P.map((p,i)=>`<option value="p${i}" ${x.link==='p'+i?'selected':''}>${PNAMES[i]}</option>`).join('')}</select></label></div>`}).join('')}
+   <div class="pos"><label>Fit<select data-sid="${x.id}" data-sk="fit"><option value="cover"${x.fit!=="contain"?" selected":""}>Fill (crop)</option><option value="contain"${x.fit==="contain"?" selected":""}>Fit (show whole photo)</option></select></label><label>Size (%)<input type="number" min="50" max="150" step="5" data-sid="${x.id}" data-sk="sc" value="${x.sc||100}" class="inum"></label><label>Left-right (%)<input type="number" min="0" max="100" step="1" data-sid="${x.id}" data-sk="px" value="${x.px==null?50:x.px}" class="inum"></label><label>Up-down (%)<input type="number" min="0" max="100" step="1" data-sid="${x.id}" data-sk="py" value="${x.py==null?50:x.py}" class="inum"></label><label>Background<input type="color" data-sid="${x.id}" data-sk="bg" value="${x.bg||"#000000"}"></label></div><label>${a.hsLink}<select data-sid="${x.id}" data-sk="link"><option value="shop" ${x.link==='shop'||!x.link?'selected':''}>${a.hsLShop}</option><option value="club" ${x.link==='club'?'selected':''}>${a.hsLClub}</option>${P.map((p,i)=>`<option value="p${i}" ${x.link==='p'+i?'selected':''}>${PNAMES[i]}</option>`).join('')}</select></label></div>`}).join('')}
  </div>
- ${introCard()}${invCard()}<div class="acard"><h4>${a.txH}</h4><p>${a.txP}</p>
+ ${catCard()}${introCard()}${invCard()}<div class="acard"><h4>${a.txH}</h4><p>${a.txP}</p>
   <div class="tabs2" role="tablist">${[['en','EN'],['ja','日本語']].map(x=>`<button role="tab" data-al="${x[0]}" aria-selected="${(adLang||lang)===x[0]}">${x[1]}</button>`).join('')}</div>
   ${P.map((p,i)=>{const al=adLang||lang,r=PTR[al][i];return `<div class="ptx"><b>${PNAMES[i]}</b>
    <label>${a.fN}<input data-pf="n" data-pi="${i}" maxlength="60" value="${escH(r.n||'')}"></label>
@@ -1545,7 +1620,7 @@ async function savePublish(){
  if(busy||!adminOK)return;busy=true;const a=AT();let mb='';setMsg(a.saving);
  try{
   const art=window.claude&&window.claude.use?await window.claude.use('artifact'):null;if(!art)throw{code:'not_writer'};
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.ht=HTR;draft.hs=HS;
   const html=buildHtml(draft);mb=(html.length/1048576).toFixed(1);
   try{sessionStorage.setItem('wsc-admin','1')}catch(e){}
   setMsg(a.saving+' ('+mb+' MB)');
@@ -1571,12 +1646,13 @@ document.addEventListener('click',e=>{
 });
 $('v-admin').addEventListener('change',e=>{
  const t=e.target;if(!adminOK)return;
+ if(catChange(t))return;
  if(introChange(t))return;
  if(invChange(t))return;
  if(t.dataset.hon!==undefined){const x=HS.list[+t.dataset.hon];x.on=t.checked?1:0;if(!HS.list.some(y=>y.on!==0&&y.on!==false)){x.on=1;toast(AT().hsMin)}markDirty();paint();renderAdmin();return}
  if(t.dataset.hdur!==undefined){HS.dur=Math.min(20,Math.max(3,Math.round(Number(t.value))||6));markDirty();paint();renderAdmin();return}
  if(t.dataset.hk){const al=adLang||lang;HTR[al][t.dataset.hk]=t.value.trim().slice(0,t.dataset.hk==='sub'?300:100);syncHero();markDirty();paint();return}
- if(t.dataset.sid){const x=HS.list.find(y=>y.id===t.dataset.sid);if(x){if(t.dataset.sk==='link')x.link=t.value;else{const al=adLang||lang;x.txt=x.txt||{};x.txt[al]=x.txt[al]||{};x.txt[al][t.dataset.sk]=t.value.trim().slice(0,120)}markDirty();paint()}return}
+ if(t.dataset.sid){const x=HS.list.find(y=>y.id===t.dataset.sid);if(x){if(['fit','sc','px','py','bg'].includes(t.dataset.sk)){const k=t.dataset.sk;x[k]=k==='fit'||k==='bg'?t.value:Math.min(k==='sc'?150:100,Math.max(k==='sc'?50:0,Math.round(Number(t.value))||(k==='sc'?100:50))) }else if(t.dataset.sk==='link')x.link=t.value;else{const al=adLang||lang;x.txt=x.txt||{};x.txt[al]=x.txt[al]||{};x.txt[al][t.dataset.sk]=t.value.trim().slice(0,120)}markDirty();paint()}return}
  if(t.dataset.pf){
   const i=+t.dataset.pi,f=t.dataset.pf,al=adLang||lang,r=PTR[al][i];
   if(f==='s')r.s=t.value.split('\n').map(x=>x.trim().slice(0,120)).filter(Boolean).slice(0,12);
