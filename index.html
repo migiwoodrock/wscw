@@ -341,7 +341,7 @@ body:not([data-cur="KRW"]) .cnote{display:block}
 .amsg{color:var(--ember);min-height:1.4em;font-size:14px}
 .pos{display:flex;gap:18px;flex-wrap:wrap}
 .pos label{display:grid;gap:4px;font-size:13px;font-weight:700}
-#abar{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:25;background:#111;border:1px solid var(--ember);padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:12px;flex-wrap:wrap;max-width:calc(100vw - 32px)}
+#abar{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;background:#111;border:1px solid var(--ember);padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:12px;flex-wrap:wrap;max-width:calc(100vw - 32px)}
 #abar b{color:var(--ember);letter-spacing:.12em}
 #abar button{background:none;border:1px solid var(--ash);color:var(--bone);padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 #abar button.sv{background:var(--ember);border-color:var(--ember);color:#000;font-weight:700}
@@ -382,7 +382,7 @@ body:not([data-cur="KRW"]) .cnote{display:block}
 .ptx select{background:#000;color:var(--bone);border:1px solid var(--ash);padding:9px 11px;font:inherit}
 .inum{width:90px;background:#000;color:var(--bone);border:1px solid var(--ash);padding:6px;font:inherit}
 .mute{color:var(--ash);font-size:13px}
-#intro .lg img{width:calc(min(52vh,72vw) * var(--k-intro,1)) !important}.gl{width:calc(min(25vh,48vw) * var(--k-gate,1)) !important}.s2 img{width:calc(min(38vh,56vw) * var(--k-slide,1)) !important}.logo img{width:calc(52px * var(--k-head,1)) !important;height:calc(52px * var(--k-head,1)) !important}footer .fl img:first-child{width:calc(72px * var(--k-foot,1)) !important}#v-admin.ov{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(560px,100vw);height:100vh;overflow:auto;z-index:45;background:#0b0b0b;border-left:1px solid var(--ember);padding:70px 20px 90px;box-sizing:border-box;box-shadow:-12px 0 32px rgba(0,0,0,.55)}#v-admin.ov .acard{max-width:none}#catLinks{display:contents}#catLinks a{text-decoration:none}</style>
+#intro .lg img{width:calc(min(52vh,72vw) * var(--k-intro,1)) !important}.gl{width:calc(min(25vh,48vw) * var(--k-gate,1)) !important}.s2 img{width:calc(min(38vh,56vw) * var(--k-slide,1)) !important}.logo img{width:calc(52px * var(--k-head,1)) !important;height:calc(52px * var(--k-head,1)) !important}footer .fl img:first-child{width:calc(72px * var(--k-foot,1)) !important}#v-admin.ov{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(560px,100vw);height:100vh;overflow:auto;z-index:65;background:#0b0b0b;border-left:1px solid var(--ember);padding:70px 20px 90px;box-sizing:border-box;box-shadow:-12px 0 32px rgba(0,0,0,.55)}#v-admin.ov .acard{max-width:none}.dd{position:relative;display:inline-flex;align-items:center}.dd-panel{position:absolute;top:100%;left:50%;transform:translate(-50%,-6px);min-width:190px;padding:14px 20px;background:#0b0b0b;border:1px solid var(--line);display:grid;gap:12px;opacity:0;visibility:hidden;transition:opacity .25s ease,transform .25s ease,visibility .25s}.dd-panel a{white-space:nowrap;font-size:14px;letter-spacing:.04em}.dd:hover .dd-panel,.dd:focus-within .dd-panel,.dd.open .dd-panel{opacity:1;visibility:visible;transform:translate(-50%,0)}@media (hover:none){.dd-panel{position:static;transform:none;border:0;background:transparent;padding:4px 0 0 14px;display:none;opacity:1;visibility:visible}.dd.open .dd-panel{display:grid}}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -390,7 +390,7 @@ body:not([data-cur="KRW"]) .cnote{display:block}
 <header>
   <a class="logo" href="#top" data-gate="" aria-label="World Swimming Club"><img data-img="main" alt="World Swimming Club logo"></a>
   <nav>
-    <div class="links" id="links"><a href="#top" data-v="home" data-i="navMain"></a><a id="navProd" href="#shop" data-v="shop" data-i="navProd"></a><span id="catLinks"></span><a id="navClub" href="#club" data-v="club" data-i="nav2"></a><a id="navMy" href="#my" data-v="my" data-i="navMy"></a><a href="#login" data-v="login" id="navLog" data-i="navLogin"></a></div>
+    <div class="links" id="links"><a href="#top" data-v="home" data-i="navMain"></a><div class="dd" id="ddProd"><a id="navProd" href="#shop" data-v="shop" data-i="navProd"></a><div class="dd-panel" id="catLinks"></div></div><a id="navClub" href="#club" data-v="club" data-i="nav2"></a><a id="navMy" href="#my" data-v="my" data-i="navMy"></a><a href="#login" data-v="login" id="navLog" data-i="navLogin"></a></div>
     <div class="lang" role="group" aria-label="Language">
       <button data-l="en" aria-pressed="true">EN</button>
       <button data-l="ja" aria-pressed="false">日本語</button>
@@ -824,6 +824,7 @@ function introCard(){
   .map(x=>`<label style="display:inline-grid;gap:4px;margin-right:14px;font-size:13px;font-weight:700">${x[1]} (%)<input type="number" min="30" max="200" step="5" data-lk="${x[0]}" value="${LOGO[x[0]]}" class="inum"></label>`).join('');
  return `<div class="acard"><h4>${v.introH}</h4><p>${v.introP}</p>
   <div class="tabs2" role="tablist">${[['en','EN'],['ja','日本語']].map(x=>`<button role="tab" data-ial="${x[0]}" aria-selected="${il===x[0]}">${x[1]}</button>`).join('')}</div>
+  <p><button class="btn" data-replay>Replay intro now</button> <span class="mute">Changes show here right away. Press to play from the start.</span></p>
   ${words}
   <label>${v.logoAt}<input type="number" min="0" max="10" step="0.1" data-ila value="${INTRO.la}" class="inum"></label>
   <h4 style="margin-top:18px">${v.logoH}</h4><p>${v.logoP}</p>
@@ -840,7 +841,7 @@ let MENU={prod:true,club:true,my:true};
 function loadMenu(c){const s=(c&&c.menu)||{};MENU={prod:s.prod!==false,club:s.club!==false,my:s.my!==false}}
 function applyMenu(){
  const set=(id,on)=>{const el=document.getElementById(id);if(el)el.hidden=!on};
- set('navProd',MENU.prod);set('navClub',MENU.club);set('navMy',MENU.my);
+ set('ddProd',MENU.prod);set('navClub',MENU.club);set('navMy',MENU.my);
 }
 function openEditor(){
  const v=$('v-admin');v.classList.add('ov');v.hidden=false;renderAdmin();
@@ -871,6 +872,13 @@ function loadMtx(c){
  const s=(c&&c.mtx)||{};MTX={};
  ['en','ja'].forEach(l=>{MTX[l]={};MTXK.forEach(k=>{MTX[l][k]=String((s[l]&&s[l][k])||MTX0[l][k]).slice(0,30)||MTX0[l][k];T[l][k]=MTX[l][k]})});
 }
+document.addEventListener('click',e=>{
+ const a=e.target.closest('#navProd');if(!a)return;
+ if(window.matchMedia('(hover:none)').matches){
+  e.preventDefault();e.stopPropagation();
+  document.getElementById('ddProd').classList.toggle('open');
+ }
+},true);
 function renderCatNav(){
  const el=document.getElementById('catLinks');if(!el)return;
  el.innerHTML=CATS.map(x=>`<a href="#cat-${x.id}" data-cat="${x.id}">${escH(x.name[lang]||x.name.en||x.id)}</a>`).join('');
@@ -929,7 +937,59 @@ function imgStyle(x){
  return `object-fit:${x.fit==='contain'?'contain':'cover'};object-position:${(x.px==null?50:x.px)}% ${(x.py==null?50:x.py)}%;transform:scale(${((x.sc||100)/100)})`;
 }
 
-loadCats(CFG);loadMtx(CFG);
+/* ---------- entrance screen text (admin) ---------- */
+let ENT={},entLang=null;
+function loadEnt(c){
+ const s=(c&&c.ent)||{};
+ ['en','ja'].forEach(l=>{
+  const d=T[l],e=s[l]||{};
+  const pj0=d.pj.map(x=>[x[0],x[1]]);
+  ENT[l]={
+   title:String(e.title!=null?e.title:'WSC Endemic').slice(0,60),
+   sub:String(e.sub!=null?e.sub:d.gSub).slice(0,120),
+   para:String(e.para!=null?e.para:d.gP).slice(0,600),
+   btn:String(e.btn!=null?e.btn:d.gEnter).slice(0,30),
+   projH:String(e.projH!=null?e.projH:d.gProj).slice(0,30),
+   pj:[0,1,2].map(k=>{const x=(e.pj&&e.pj[k])||pj0[k];return [String(x[0]).slice(0,40),String(x[1]).slice(0,120)]})
+  };
+  entSync(l);
+ });
+}
+function entSync(l){
+ const e=ENT[l];
+ T[l].gSub=e.sub;T[l].gP=e.para;T[l].gEnter=e.btn;T[l].gProj=e.projH;
+ T[l].pj=e.pj.map(x=>[x[0],x[1]]);
+}
+function entChange(t){
+ if(t.dataset.ek===undefined)return false;
+ const il=entLang||lang,k=t.dataset.ek,e=ENT[il];
+ const v=t.value.slice(0,600);
+ if(k==='tag')e.pj[0][0]=v.slice(0,40);
+ else e[k]=v;
+ entSync(il);markDirty();paint();renderAdmin();if(!$('gate').hidden)renderGate(false);return true;
+}
+function entCard(){
+ const il=entLang||lang,e=ENT[il];
+ const tabs=[['en','EN'],['ja','日本語']].map(x=>`<button role="tab" data-enl="${x[0]}" aria-selected="${il===x[0]}">${x[1]}</button>`).join('');
+ 
+ return `<div class="acard"><h4>Entrance screen</h4><p>The first screen visitors see, before pressing the button. Edit it per language.</p>
+  <div class="tabs2" role="tablist">${tabs}</div>
+  <div class="ptx">
+   <label>Title<input data-ek="title" maxlength="60" value="${escH(e.title)}"></label>
+   <label>Subtitle<input data-ek="sub" maxlength="120" value="${escH(e.sub)}"></label>
+   <label>Paragraph<textarea rows="4" data-ek="para" maxlength="600">${escH(e.para)}</textarea></label>
+   <label>Button text<input data-ek="btn" maxlength="30" value="${escH(e.btn)}"></label>
+   <label>Small label above the title<input data-ek="tag" maxlength="40" value="${escH(e.pj[0][0])}"></label>
+  </div></div>`;
+}
+document.addEventListener('click',e=>{
+ if(!adminOK)return;
+ if(e.target.closest('[data-replay]')){startIntro(introI);return}
+ const b=e.target.closest('[data-enl]');
+ if(b){entLang=b.dataset.enl;renderAdmin()}
+});
+
+loadCats(CFG);loadMtx(CFG);loadEnt(CFG);
 const heroList=()=>{const l=HS.list.filter(x=>x.on!==0&&x.on!==false&&!(x.t==='product'&&PVIS[x.p]===false));return l.length?l:HS.list.slice(0,1)};
 let lang='en',n=0,tt,cur=0,timer,vt,user=null,lt='in',curView='home',lastView='home';
 const vid={home:'top',shop:'v-shop',club:'v-club',my:'v-my',login:'v-login',cart:'v-cart',admin:'v-admin'};
@@ -1067,7 +1127,8 @@ $('detail').addEventListener('submit',e=>{
 let it;
 let introCb=null;
 function introDone(){const c=introCb;introCb=null;if(c)c()}
-function startIntro(i,cb){
+let introI=0;
+function startIntro(i,cb){ introI=i;
  introCb=cb||null;const el=$('intro');clearTimeout(it);
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.hidden=true;if(introCb)introDone();else enter();return}
  const d=T[lang];
@@ -1164,7 +1225,7 @@ function route(){
 function renderGate(anim){
  const el=$('gate'),d=T[lang];el.className=anim?'':'static';
  el.innerHTML=`<div class="glang">${[['en','EN'],['ja','日本語']].map(x=>`<button data-gl="${x[0]}" aria-pressed="${lang===x[0]}">${x[1]}</button>`).join('')}</div>
- <div class="gin"><img class="gl" src="${IMG.main}" alt="World Swimming Club"><p class="gt">${d.pj[0][0]}</p><h1 class="disp ge">WSC Endemic</h1><p class="gs">${d.gSub}</p><p class="g1">${d.gP}</p>
+ <div class="gin"><img class="gl" src="${IMG.main}" alt="World Swimming Club"><p class="gt">${d.pj[0][0]}</p><h1 class="disp ge">${escH(ENT[lang].title)}</h1><p class="gs">${d.gSub}</p><p class="g1">${d.gP}</p>
  <button class="btn g3" data-enter="home">${d.gEnter}</button></div>`;
 }
 function showGate(){renderGate(!matchMedia('(prefers-reduced-motion:reduce)').matches);$('gate').hidden=false;document.body.style.overflow='hidden'}
@@ -1427,7 +1488,7 @@ async function ghPut(path,b64,msg,sha){
 async function ghSave(){
  if(busy||!adminOK||!GH)return;busy=true;const a=AT();setMsg(a.saving);
  try{
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.ht=HTR;draft.hs=HS;
   const cfg=clone(draft),files=[],MIME={'image/webp':'webp','image/jpeg':'jpg','image/png':'png','video/mp4':'mp4','video/webm':'webm','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/aac':'aac','audio/webm':'webm'};
   let n=0;
   const walk=o=>{for(const k in o){const v=o[k];
@@ -1508,7 +1569,7 @@ function applyLayout(){
 function discardDraft(silent){
  draft=clone(CFG);dirty=false;
  Object.keys(IMG).forEach(k=>delete IMG[k]);Object.assign(IMG,CFG.img);CLIPS=draft.clips;
- loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();loadCats(CFG);loadMtx(CFG);renderCatNav();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
+ loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();loadCats(CFG);loadMtx(CFG);loadEnt(CFG);renderCatNav();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
  applyLayout();applyHeroPos();paint();renderBar();renderMusic();if(!silent)renderAdmin();
 }
 function renderAdmin(){
@@ -1545,7 +1606,7 @@ function renderAdmin(){
    <label>${a.hsBtn}<input data-sid="${x.id}" data-sk="b" maxlength="120" value="${escH(t.b||'')}"></label>
    <div class="pos"><label>Fit<select data-sid="${x.id}" data-sk="fit"><option value="cover"${x.fit!=="contain"?" selected":""}>Fill (crop)</option><option value="contain"${x.fit==="contain"?" selected":""}>Fit (show whole photo)</option></select></label><label>Size (%)<input type="number" min="50" max="150" step="5" data-sid="${x.id}" data-sk="sc" value="${x.sc||100}" class="inum"></label><label>Left-right (%)<input type="number" min="0" max="100" step="1" data-sid="${x.id}" data-sk="px" value="${x.px==null?50:x.px}" class="inum"></label><label>Up-down (%)<input type="number" min="0" max="100" step="1" data-sid="${x.id}" data-sk="py" value="${x.py==null?50:x.py}" class="inum"></label><label>Background<input type="color" data-sid="${x.id}" data-sk="bg" value="${x.bg||"#000000"}"></label></div><label>${a.hsLink}<select data-sid="${x.id}" data-sk="link"><option value="shop" ${x.link==='shop'||!x.link?'selected':''}>${a.hsLShop}</option><option value="club" ${x.link==='club'?'selected':''}>${a.hsLClub}</option>${P.map((p,i)=>`<option value="p${i}" ${x.link==='p'+i?'selected':''}>${PNAMES[i]}</option>`).join('')}</select></label></div>`}).join('')}
  </div>
- ${catCard()}${introCard()}${invCard()}<div class="acard"><h4>${a.txH}</h4><p>${a.txP}</p>
+ ${introCard()}${entCard()}${catCard()}${invCard()}<div class="acard"><h4>${a.txH}</h4><p>${a.txP}</p>
   <div class="tabs2" role="tablist">${[['en','EN'],['ja','日本語']].map(x=>`<button role="tab" data-al="${x[0]}" aria-selected="${(adLang||lang)===x[0]}">${x[1]}</button>`).join('')}</div>
   ${P.map((p,i)=>{const al=adLang||lang,r=PTR[al][i];return `<div class="ptx"><b>${PNAMES[i]}</b>
    <label>${a.fN}<input data-pf="n" data-pi="${i}" maxlength="60" value="${escH(r.n||'')}"></label>
@@ -1622,7 +1683,7 @@ async function savePublish(){
  if(busy||!adminOK)return;busy=true;const a=AT();let mb='';setMsg(a.saving);
  try{
   const art=window.claude&&window.claude.use?await window.claude.use('artifact'):null;if(!art)throw{code:'not_writer'};
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.ht=HTR;draft.hs=HS;
   const html=buildHtml(draft);mb=(html.length/1048576).toFixed(1);
   try{sessionStorage.setItem('wsc-admin','1')}catch(e){}
   setMsg(a.saving+' ('+mb+' MB)');
@@ -1648,8 +1709,9 @@ document.addEventListener('click',e=>{
 });
 $('v-admin').addEventListener('change',e=>{
  const t=e.target;if(!adminOK)return;
+ if(entChange(t))return;
  if(catChange(t))return;
- if(introChange(t))return;
+ if(introChange(t)){if(!$('intro').hidden)startIntro(introI);return}
  if(invChange(t))return;
  if(t.dataset.hon!==undefined){const x=HS.list[+t.dataset.hon];x.on=t.checked?1:0;if(!HS.list.some(y=>y.on!==0&&y.on!==false)){x.on=1;toast(AT().hsMin)}markDirty();paint();renderAdmin();return}
  if(t.dataset.hdur!==undefined){HS.dur=Math.min(20,Math.max(3,Math.round(Number(t.value))||6));markDirty();paint();renderAdmin();return}
