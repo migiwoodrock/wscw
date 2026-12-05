@@ -856,7 +856,7 @@ document.addEventListener('click',e=>{
 
 loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();
 /* ---------- categories, menu text, category pages ---------- */
-let CATS=[],PCAT={},MTX={},catFilter=null;
+let CATS=[],PCAT={},MTX={},PVIS={},catFilter=null;
 const MTXK=['navProd','nav2','navMy','navLogin'];
 const MTX0={en:{navProd:'Products',nav2:'The Club',navMy:'My Page',navLogin:'Login'},ja:{navProd:'プロダクト',nav2:'クラブ',navMy:'マイページ',navLogin:'ログイン'}};
 const DEFPC=['hoodie','hoodie','hoodie','bottom','outer'];
@@ -864,6 +864,7 @@ function loadCats(c){
  const src=(c&&Array.isArray(c.cats)&&c.cats.length)?c.cats:[{id:'hoodie',name:{en:'Hoodies',ja:'フーディー'}},{id:'bottom',name:{en:'Bottoms',ja:'ボトムス'}},{id:'outer',name:{en:'Outerwear',ja:'アウター'}}];
  CATS=src.map(x=>({id:String(x.id||'').replace(/[^\w-]/g,'').slice(0,20)||('c'+Math.random().toString(36).slice(2,6)),name:{en:String((x.name&&x.name.en)||'').slice(0,30),ja:String((x.name&&x.name.ja)||'').slice(0,30)}}));
  const pc=(c&&c.pcat)||{};
+ const pv=(c&&c.pvis)||{};PVIS={};P.forEach((p,i)=>{PVIS[i]=pv[i]!==false});
  PCAT={};P.forEach((p,i)=>{const v=pc[i]!==undefined?pc[i]:DEFPC[i];PCAT[i]=CATS.some(x=>x.id===v)?v:CATS[0].id});
 }
 function loadMtx(c){
@@ -875,7 +876,7 @@ function renderCatNav(){
  el.innerHTML=CATS.map(x=>`<a href="#cat-${x.id}" data-cat="${x.id}">${escH(x.name[lang]||x.name.en||x.id)}</a>`).join('');
 }
 function applyCat(){
- document.querySelectorAll('#shopList article.prod').forEach(a=>{a.hidden=!!catFilter&&PCAT[+a.dataset.ci]!==catFilter});
+ document.querySelectorAll('#shopList article.prod').forEach(a=>{const i=+a.dataset.ci;a.hidden=(!!catFilter&&PCAT[i]!==catFilter)||PVIS[i]===false});
  const h=document.querySelector('#v-shop h1');
  if(h){const c=CATS.find(x=>x.id===catFilter);h.textContent=c?(c.name[lang]||c.name.en):T[lang].shopH}
 }
@@ -885,6 +886,7 @@ function catChange(t){
   c.name[l]=t.value.trim().slice(0,30)||c.name[l];renderCatNav();
  }
  else if(t.dataset.pcat!==undefined){PCAT[+t.dataset.pcat]=t.value}
+ else if(t.dataset.pvis!==undefined){PVIS[+t.dataset.pvis]=t.checked}
  else if(t.dataset.mtx!==undefined){
   const[k,l]=t.dataset.mtx.split('|');MTX[l][k]=t.value.trim().slice(0,30)||MTX0[l][k];T[l][k]=MTX[l][k];
  }
@@ -893,7 +895,7 @@ function catChange(t){
 }
 function catCard(){
  const rows=CATS.map(c=>`<div class="arow"><span class="grow"><input data-cn="${c.id}|en" value="${escH(c.name.en)}" class="inum" style="width:170px"> <input data-cn="${c.id}|ja" value="${escH(c.name.ja)}" class="inum" style="width:170px"></span><button class="ubtn" data-cdel="${c.id}">Delete</button></div>`).join('');
- const pcs=P.map((p,i)=>`<label style="display:grid;gap:4px;font-size:13px;font-weight:700">${PNAMES[i]}<select data-pcat="${i}">${CATS.map(c=>`<option value="${c.id}"${PCAT[i]===c.id?' selected':''}>${escH(c.name.en||c.id)}</option>`).join('')}</select></label>`).join('');
+ const pcs=P.map((p,i)=>`<label style="display:grid;gap:4px;font-size:13px;font-weight:700"><span><input type="checkbox" data-pvis="${i}"${PVIS[i]!==false?' checked':''}> Show on site</span>${PNAMES[i]}<select data-pcat="${i}">${CATS.map(c=>`<option value="${c.id}"${PCAT[i]===c.id?' selected':''}>${escH(c.name.en||c.id)}</option>`).join('')}</select></label>`).join('');
  const mt=['en','ja'].map(l=>`<div class="ptx"><b>${l==='en'?'EN':'日本語'}</b>${MTXK.map(k=>`<label>${k}<input data-mtx="${k}|${l}" maxlength="30" value="${escH(MTX[l][k])}"></label>`).join('')}</div>`).join('');
  return `<div class="acard"><h4>Categories</h4><p>Each category gets its own menu item and page. Add, rename or delete categories here. Names are shown in English (EN) and Japanese (JA).</p>
   ${rows}
@@ -928,7 +930,7 @@ function imgStyle(x){
 }
 
 loadCats(CFG);loadMtx(CFG);
-const heroList=()=>{const l=HS.list.filter(x=>x.on!==0&&x.on!==false);return l.length?l:HS.list.slice(0,1)};
+const heroList=()=>{const l=HS.list.filter(x=>x.on!==0&&x.on!==false&&!(x.t==='product'&&PVIS[x.p]===false));return l.length?l:HS.list.slice(0,1)};
 let lang='en',n=0,tt,cur=0,timer,vt,user=null,lt='in',curView='home',lastView='home';
 const vid={home:'top',shop:'v-shop',club:'v-club',my:'v-my',login:'v-login',cart:'v-cart',admin:'v-admin'};
 let musicReady=false,adminOK=false,draft=null,cart=[],orders=[],pendingTo=null,ship={name:'',phone:'',addr:'',memo:''};
@@ -1001,7 +1003,7 @@ function paint(){renderCatNav();setTimeout(()=>{if(dI!==null)renderDetail()},0);
  slides(d);
  $('dots').innerHTML=Array.from({length:heroList().length},(_,i)=>i).map(i=>`<button data-g="${i}" aria-label="Slide ${i+1}"></button>`).join('');
  go(cur);
- $('list').innerHTML=P.map((p,i)=>`<article class="prod" data-ci="${i}"><a class="frame" href="#p${i+1}" data-open="${i}" aria-label="${d.p[i].n}"><img src="${IMG[p.k+'B']}" alt="${d.p[i].n}"></a>
+ $('list').innerHTML=P.map((p,i)=>`<article class="prod" data-ci="${i}"${PVIS[i]===false?' hidden':''}><a class="frame" href="#p${i+1}" data-open="${i}" aria-label="${d.p[i].n}"><img src="${IMG[p.k+'B']}" alt="${d.p[i].n}"></a>
  <div class="info"><h3 class="disp"><a href="#p${i+1}" data-open="${i}">${d.p[i].n}</a></h3><div class="price" data-pr="${effPr(i)}">${won(effPr(i))}</div><p>${d.p[i].d}</p>
  <ul>${d.p[i].s.map(x=>`<li>${x}</li>`).join('')}</ul>
  ${colorRow(i)}<div class="sizes" role="group" aria-label="${d.size}">${['S','M','L','XL'].map(s=>`${szBtn(i,s)}`).join('')}</div>
@@ -1397,10 +1399,10 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const PNAMES=['Shinobi Shogun Hoodie','WSIC Flame Hoodie','World Swimming Club Hoodie','Moto Panel Denim Pants','WSC Padded Jacket'];
 /* ---------- GitHub deployment (static hosting) ---------- */
 let GH=null;
-const ghDef=(()=>{let repo='',s={};const m=location.hostname.match(/^(.+)\.github\.io$/);if(m)repo=m[1]+'/'+(location.pathname.split('/')[1]||m[1]+'.github.io');try{s=JSON.parse(localStorage.getItem('wsc-ghrepo')||'{}')}catch(e){}return{repo:s.repo||repo,branch:s.branch||'main'}})();
+const ghDef=(()=>{let repo='',s={};const m=location.hostname.match(/^(.+)\.github\.io$/);if(m)repo=m[1]+'/'+(location.pathname.split('/')[1]||'');try{s=JSON.parse(localStorage.getItem('wsc-ghrepo')||'{}')}catch(e){}return{repo:repo||s.repo||'',branch:s.branch||'main',locked:!!repo}})();
 const ghHeaders=()=>({Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 function ghReadInputs(){
- const r=(($('agh')||{}).value||'').trim(),b=(($('agb')||{}).value||'main').trim(),t=(($('agt')||{}).value||'').trim();
+ const r=ghDef.locked?ghDef.repo:((($('agh')||{}).value||'').trim()),b=(($('agb')||{}).value||'main').trim(),t=(($('agt')||{}).value||'').trim();
  const m=/^([\w.-]+)\/([\w.-]+)$/.exec(r);
  if(!m||!/^[\w./-]+$/.test(b)||t.length<20)return null;
  try{localStorage.setItem('wsc-ghrepo',JSON.stringify({repo:r,branch:b}))}catch(e){}
@@ -1425,7 +1427,7 @@ async function ghPut(path,b64,msg,sha){
 async function ghSave(){
  if(busy||!adminOK||!GH)return;busy=true;const a=AT();setMsg(a.saving);
  try{
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ht=HTR;draft.hs=HS;
   const cfg=clone(draft),files=[],MIME={'image/webp':'webp','image/jpeg':'jpg','image/png':'png','video/mp4':'mp4','video/webm':'webm','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/aac':'aac','audio/webm':'webm'};
   let n=0;
   const walk=o=>{for(const k in o){const v=o[k];
@@ -1449,7 +1451,7 @@ async function ghSave(){
  }catch(e){const c=e&&e.code;setMsg((c==='gh401'?a.ghE401:(c==='gh404'||c==='gh403')?a.ghE404:(c==='gh409'||c==='gh422')?a.ghE409:a.ghEGen)+(c?' ['+c+']':''))}
  busy=false;
 }
-const ghFields=a=>ENV!=='github'?'':'<label style="display:grid;gap:4px;font-size:13px;font-weight:700;max-width:360px;margin:0 0 12px">'+a.ghRepo+'<input id="agh" autocomplete="off" placeholder="owner/repo" value="'+escH(ghDef.repo)+'"></label><label style="display:grid;gap:4px;font-size:13px;font-weight:700;max-width:220px;margin:0 0 12px">'+a.ghBranch+'<input id="agb" autocomplete="off" value="'+escH(ghDef.branch)+'"></label><label style="display:grid;gap:4px;font-size:13px;font-weight:700;max-width:360px;margin:0 0 14px">'+a.ghTok+'<input id="agt" type="password" autocomplete="off"></label>';
+const ghFields=a=>ENV!=='github'?'':'<label style="display:grid;gap:4px;font-size:13px;font-weight:700;max-width:360px;margin:0 0 12px">'+a.ghRepo+'<input id="agh" autocomplete="off" placeholder="owner/repo" value="'+escH(ghDef.repo)+'"'+(ghDef.locked?' readonly':'')+'></label><label style="display:grid;gap:4px;font-size:13px;font-weight:700;max-width:220px;margin:0 0 12px">'+a.ghBranch+'<input id="agb" autocomplete="off" value="'+escH(ghDef.branch)+'"></label><label style="display:grid;gap:4px;font-size:13px;font-weight:700;max-width:360px;margin:0 0 14px">'+a.ghTok+'<input id="agt" type="password" autocomplete="off"></label>';
 async function checkAdmin(){
  if(ENV==='github')return ghCheck();
  try{if(!window.claude||!window.claude.use)return'none';const u=await window.claude.use('user');if(!u)return'none';return(await u.canEdit())?'ok':'no'}catch(e){return'none'}
@@ -1620,7 +1622,7 @@ async function savePublish(){
  if(busy||!adminOK)return;busy=true;const a=AT();let mb='';setMsg(a.saving);
  try{
   const art=window.claude&&window.claude.use?await window.claude.use('artifact'):null;if(!art)throw{code:'not_writer'};
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ht=HTR;draft.hs=HS;
   const html=buildHtml(draft);mb=(html.length/1048576).toFixed(1);
   try{sessionStorage.setItem('wsc-admin','1')}catch(e){}
   setMsg(a.saving+' ('+mb+' MB)');
