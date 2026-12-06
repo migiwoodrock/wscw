@@ -617,6 +617,12 @@ function loadProd(c){
 }
 /* ---------- extra products (add / delete on site) ---------- */
 let XP=[];
+let HOLD={};
+function isGone(i){const x=XP[i-5];return !!(x&&x.del)}
+function isHeld(i){return !!HOLD[i]}
+function isLive(i){return PVIS[i]!==false&&!isHeld(i)&&!isGone(i)}
+function loadHold(c){HOLD={};const s=(c&&c.hold)||{};Object.keys(s).forEach(k=>{if(s[k])HOLD[+k]=true})}
+function holdSet(i,on){if(on)HOLD[i]=true;else delete HOLD[i];markDirty();paint();applyCat();toast(on?'Moved to on hold':'Restored to shop')}
 function pname(i){return (P[i]&&P[i].nm)||(i<5?PNAMES[i]:'')}
 function xpBase(j){
  const x=XP[j],i=5+j;
@@ -663,9 +669,13 @@ function xpAdd(f){
 }
 function xpDelete(i){
  const j=i-5;if(!XP[j])return;
- XP[j].del=true;PVIS[i]=false;
- markDirty();paint();applyCat();
+ const x=XP[j];
+ if(typeof draft!=='undefined'&&draft&&draft.img){delete draft.img['x'+x.id+'B'];delete draft.img['x'+x.id+'F']}
+ x.del=true;x.img={B:'',F:''};x.name={en:'(deleted)',ja:'(deleted)'};
+ delete HOLD[i];PVIS[i]=false;
+ markDirty();paint();applyCat();toast('Product deleted');
 }
+
 function xpPhotoField(name){return `<label style="display:grid;gap:4px;font-size:13px;font-weight:700">${name}<input type="file" accept="image/*"></label>`}
 function xpOpen(){
  let m=document.getElementById('xmod');
@@ -711,13 +721,22 @@ function xpChrome(){
  }
  document.querySelectorAll('#shopList article.prod').forEach(a=>{
   const i=+a.dataset.ci;
-  if(i<5||a.querySelector('[data-xdel]'))return;
-  const b=document.createElement('button');b.className='ubtn';b.dataset.xdel=String(i);b.textContent='Delete product';b.style.marginTop='8px';
-  a.querySelector('.info').appendChild(b);
+  a.querySelectorAll('.adm-btns').forEach(n=>n.remove());
+  if(isGone(i))return;
+  const box=document.createElement('div');box.className='adm-btns';box.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+  if(isHeld(i)){
+   box.innerHTML=`<button class="ubtn" data-restore="${i}">Restore</button>`+(i>=5?`<button class="ubtn" data-xdel="${i}" style="color:var(--ember)">Delete forever</button>`:'');
+  }else{
+   box.innerHTML=`<button class="ubtn" data-hold="${i}">Put on hold</button>`;
+  }
+  a.querySelector('.info').appendChild(box);
  });
 }
+
 document.addEventListener('click',e=>{
  if(!adminOK)return;
+ const hd=e.target.closest('[data-hold]');if(hd){holdSet(+hd.dataset.hold,true);return}
+ const rs=e.target.closest('[data-restore]');if(rs){holdSet(+rs.dataset.restore,false);return}
  if(e.target.closest('[data-xadd]')){xpOpen();return}
  const d=e.target.closest('[data-xdel]');
  if(d){if(confirm('Delete this product from the shop?'))xpDelete(+d.dataset.xdel);return}
@@ -800,7 +819,7 @@ function csvOrders(){
 }
 function invCard(){
  const v=IV[lang]||IV.en;
- const products=P.map((p,i)=>{
+ const products=P.map((p,i)=>{if(isGone(i))return '';
   const sizeRows=INVSZ.map(z=>`<tr><td>${z}</td><td><select data-ist="${i}|${z}"><option value="on"${INV[i].size[z].status==='on'?' selected':''}>${v.on}</option><option value="sold"${INV[i].size[z].status==='sold'?' selected':''}>${v.sold}</option></select></td><td><input type="number" min="0" max="90" step="1" data-isale="${i}|${z}" value="${INV[i].size[z].sale}" class="inum"></td><td><input type="number" min="0" step="1000" data-iwon="${i}|${z}" value="${INV[i].size[z].won}" class="inum"></td></tr>`).join('');
   const stockRows=INV[i].colors.map(col=>INVSZ.map(z=>`<tr><td>${escH(col)}</td><td>${z}</td><td><input type="number" min="0" step="1" data-istk="${i}|${escH(col)}|${z}" value="${vstock(i,col,z)}" class="inum"></td><td>${vsold(i,col,z)?`<b style="color:var(--ember)">${vstock(i,col,z)<=0?v.auto:v.sold}</b>`:v.ok}</td></tr>`).join('')).join('');
   return `<div class="ptx"><b>${pname(i)}</b>
@@ -990,12 +1009,17 @@ document.addEventListener('click',e=>{
 },true);
 function renderCatNav(){
  const el=document.getElementById('catLinks');if(!el)return;
- el.innerHTML=CATS.map(x=>`<a href="#cat-${x.id}" data-cat="${x.id}">${escH(x.name[lang]||x.name.en||x.id)}</a>`).join('');
+ el.innerHTML=CATS.map(x=>`<a href="#cat-${x.id}" data-cat="${x.id}">${escH(x.name[lang]||x.name.en||x.id)}</a>`).join('')+(adminOK?'<a href="#cat-__hold" data-cat="__hold" style="color:var(--ember)">On hold</a>':'');;
 }
 function applyCat(){ if(typeof xpChrome==='function')setTimeout(xpChrome,0);
- document.querySelectorAll('#shopList article.prod').forEach(a=>{const i=+a.dataset.ci;a.hidden=(!!catFilter&&PCAT[i]!==catFilter)||PVIS[i]===false});
+ if(catFilter==='__hold'&&!adminOK)catFilter=null;
+ document.querySelectorAll('#shopList article.prod').forEach(a=>{const i=+a.dataset.ci;
+  if(catFilter==='__hold'){a.hidden=!isHeld(i)||isGone(i);return}
+  a.hidden=!!catFilter&&PCAT[i]!==catFilter;
+  if(!isLive(i))a.hidden=true;
+ });
  const h=document.querySelector('#v-shop h1');
- if(h){const c=CATS.find(x=>x.id===catFilter);h.textContent=c?(c.name[lang]||c.name.en):T[lang].shopH}
+ if(h){const c=CATS.find(x=>x.id===catFilter);h.textContent=catFilter==='__hold'?'On hold (admin only)':(c?(c.name[lang]||c.name.en):T[lang].shopH)}
 }
 function catChange(t){
  if(t.dataset.cn!==undefined){
@@ -1012,7 +1036,7 @@ function catChange(t){
 }
 function catCard(){
  const rows=CATS.map(c=>`<div class="arow"><span class="grow"><input data-cn="${c.id}|en" value="${escH(c.name.en)}" class="inum" style="width:170px"> <input data-cn="${c.id}|ja" value="${escH(c.name.ja)}" class="inum" style="width:170px"></span><button class="ubtn" data-cdel="${c.id}">Delete</button></div>`).join('');
- const pcs=P.map((p,i)=>`<label style="display:grid;gap:4px;font-size:13px;font-weight:700"><span><input type="checkbox" data-pvis="${i}"${PVIS[i]!==false?' checked':''}> Show on site</span>${pname(i)}<select data-pcat="${i}">${CATS.map(c=>`<option value="${c.id}"${PCAT[i]===c.id?' selected':''}>${escH(c.name.en||c.id)}</option>`).join('')}</select></label>`).join('');
+ const pcs=P.map((p,i)=>isGone(i)?'':`<label style="display:grid;gap:4px;font-size:13px;font-weight:700"><span><input type="checkbox" data-pvis="${i}"${PVIS[i]!==false?' checked':''}> Show on site</span>${pname(i)}<select data-pcat="${i}">${CATS.map(c=>`<option value="${c.id}"${PCAT[i]===c.id?' selected':''}>${escH(c.name.en||c.id)}</option>`).join('')}</select></label>`).join('');
  const mt=['en','ja'].map(l=>`<div class="ptx"><b>${l==='en'?'EN':'日本語'}</b>${MTXK.map(k=>`<label>${k}<input data-mtx="${k}|${l}" maxlength="30" value="${escH(MTX[l][k])}"></label>`).join('')}</div>`).join('');
  return `<div class="acard"><h4>Categories</h4><p>Each category gets its own menu item and page. Add, rename or delete categories here. Names are shown in English (EN) and Japanese (JA).</p>
   ${rows}
@@ -1098,8 +1122,8 @@ document.addEventListener('click',e=>{
  if(b){entLang=b.dataset.enl;renderAdmin()}
 });
 
-loadCats(CFG);xpHideDeleted();loadMtx(CFG);loadEnt(CFG);
-const heroList=()=>{const l=HS.list.filter(x=>x.on!==0&&x.on!==false&&!(x.t==='product'&&PVIS[x.p]===false));return l.length?l:HS.list.slice(0,1)};
+loadHold(CFG);loadCats(CFG);xpHideDeleted();loadMtx(CFG);loadEnt(CFG);
+const heroList=()=>{const l=HS.list.filter(x=>x.on!==0&&x.on!==false&&!(x.t==='product'&&!isLive(x.p)));return l.length?l:HS.list.slice(0,1)};
 let lang='en',n=0,tt,cur=0,timer,vt,user=null,lt='in',curView='home',lastView='home';
 const vid={home:'top',shop:'v-shop',club:'v-club',my:'v-my',login:'v-login',cart:'v-cart',admin:'v-admin'};
 let musicReady=false,adminOK=false,draft=null,cart=[],orders=[],pendingTo=null,ship={name:'',phone:'',addr:'',memo:''};
@@ -1172,7 +1196,7 @@ function paint(){renderCatNav();setTimeout(()=>{if(dI!==null)renderDetail()},0);
  slides(d);
  $('dots').innerHTML=Array.from({length:heroList().length},(_,i)=>i).map(i=>`<button data-g="${i}" aria-label="Slide ${i+1}"></button>`).join('');
  go(cur);
- $('list').innerHTML=P.map((p,i)=>`<article class="prod" data-ci="${i}"${PVIS[i]===false?' hidden':''}><a class="frame" href="#p${i+1}" data-open="${i}" aria-label="${d.p[i].n}"><img src="${IMG[p.k+'B']}" alt="${d.p[i].n}"></a>
+ $('list').innerHTML=P.map((p,i)=>`<article class="prod" data-ci="${i}"${isLive(i)?'':' hidden'}><a class="frame" href="#p${i+1}" data-open="${i}" aria-label="${d.p[i].n}"><img src="${IMG[p.k+'B']}" alt="${d.p[i].n}"></a>
  <div class="info"><h3 class="disp"><a href="#p${i+1}" data-open="${i}">${d.p[i].n}</a></h3><div class="price" data-pr="${effPr(i)}">${won(effPr(i))}</div><p>${d.p[i].d}</p>
  <ul>${d.p[i].s.map(x=>`<li>${x}</li>`).join('')}</ul>
  ${colorRow(i)}<div class="sizes" role="group" aria-label="${d.size}">${['S','M','L','XL'].map(s=>`${szBtn(i,s)}`).join('')}</div>
@@ -1213,7 +1237,7 @@ function renderDetail(){
  <div class="tabs" role="tablist">${[['d',d.tabD],['r',`${d.tabR} (${rv.length})`],['c',d.tabC]].map(x=>`<button role="tab" data-t="${x[0]}" aria-selected="${dTab===x[0]}">${x[1]}</button>`).join('')}</div>
  ${adminOK&&edOpen?editPanel(i):''}<div class="panel" role="tabpanel">${body}</div>`;
 }
-function openDetail(i){dI=i;dTab='d';lastView=curView;Object.values(vid).forEach(id=>$(id).hidden=true);$('detail').hidden=false;renderDetail();window.scrollTo(0,0);try{location.hash='p'+(i+1)}catch(e){}clearTimeout(it);introCb=null;$('intro').hidden=true;document.body.style.overflow='';enter()}
+function openDetail(i){if(!isLive(i)&&!adminOK){showView('shop');return}dI=i;dTab='d';lastView=curView;Object.values(vid).forEach(id=>$(id).hidden=true);$('detail').hidden=false;renderDetail();window.scrollTo(0,0);try{location.hash='p'+(i+1)}catch(e){}clearTimeout(it);introCb=null;$('intro').hidden=true;document.body.style.overflow='';enter()}
 function closeDetail(){dI=null;clearTimeout(it);$('intro').hidden=true;document.body.style.overflow='';$('detail').hidden=true;$(vid[lastView||'home']).hidden=false;curView=lastView||'home';try{if(/^#p\d/.test(location.hash))location.hash=curView==='home'?'drop':curView}catch(e){}}
 document.addEventListener('click',e=>{
  const o=e.target.closest('[data-open]');
@@ -1597,7 +1621,7 @@ async function ghPut(path,b64,msg,sha){
 async function ghSave(){
  if(busy||!adminOK||!GH)return;busy=true;const a=AT();setMsg(a.saving);
  try{
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.ht=HTR;draft.hs=HS;
   const cfg=clone(draft),files=[],MIME={'image/webp':'webp','image/jpeg':'jpg','image/png':'png','video/mp4':'mp4','video/webm':'webm','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/aac':'aac','audio/webm':'webm'};
   let n=0;
   const walk=o=>{for(const k in o){const v=o[k];
@@ -1626,7 +1650,7 @@ async function checkAdmin(){
  if(ENV==='github')return ghCheck();
  try{if(!window.claude||!window.claude.use)return'none';const u=await window.claude.use('user');if(!u)return'none';return(await u.canEdit())?'ok':'no'}catch(e){return'none'}
 }
-function setAdminOn(){adminOK=true;if(!draft){draft=clone(CFG);CLIPS=draft.clips}try{sessionStorage.setItem('wsc-admin','1')}catch(e){}renderBar();renderMusic()}
+function setAdminOn(){adminOK=true;renderCatNav();if(!draft){draft=clone(CFG);CLIPS=draft.clips}try{sessionStorage.setItem('wsc-admin','1')}catch(e){}renderBar();renderMusic()}
 function sha256(str){
  const enc=unescape(encodeURIComponent(str)),m=[];
  for(let i=0;i<enc.length;i++)m[i>>2]|=enc.charCodeAt(i)<<(24-8*(i%4));
@@ -1678,7 +1702,7 @@ function applyLayout(){
 function discardDraft(silent){
  draft=clone(CFG);dirty=false;
  Object.keys(IMG).forEach(k=>delete IMG[k]);Object.assign(IMG,CFG.img);CLIPS=draft.clips;
- loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();loadCats(CFG);xpHideDeleted();loadMtx(CFG);loadEnt(CFG);renderCatNav();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
+ loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();loadHold(CFG);loadCats(CFG);xpHideDeleted();loadMtx(CFG);loadEnt(CFG);renderCatNav();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
  applyLayout();applyHeroPos();paint();renderBar();renderMusic();if(!silent)renderAdmin();
 }
 function renderAdmin(){
@@ -1792,7 +1816,7 @@ async function savePublish(){
  if(busy||!adminOK)return;busy=true;const a=AT();let mb='';setMsg(a.saving);
  try{
   const art=window.claude&&window.claude.use?await window.claude.use('artifact'):null;if(!art)throw{code:'not_writer'};
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.ht=HTR;draft.hs=HS;
   const html=buildHtml(draft);mb=(html.length/1048576).toFixed(1);
   try{sessionStorage.setItem('wsc-admin','1')}catch(e){}
   setMsg(a.saving+' ('+mb+' MB)');
