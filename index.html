@@ -618,6 +618,7 @@ function loadProd(c){
 /* ---------- extra products (add / delete on site) ---------- */
 let XP=[];
 let HOLD={};
+let REV={};
 function isGone(i){const x=XP[i-5];return !!(x&&x.del)}
 function isHeld(i){return !!HOLD[i]}
 function isLive(i){return PVIS[i]!==false&&!isHeld(i)&&!isGone(i)}
@@ -734,7 +735,18 @@ function xpChrome(){
 }
 
 document.addEventListener('click',e=>{
+ const sh=e.target.closest('[data-rvshare]');if(sh){const[i,id]=sh.dataset.rvshare.split('|');revShare(+i,id);return}
  if(!adminOK)return;
+ const rd=e.target.closest('[data-rvdel]');if(rd){const[i,id]=rd.dataset.rvdel.split('|');if(confirm('Delete this review?'))revDel(+i,id);return}
+ const ra=e.target.closest('[data-rvadd]');if(ra){
+  const i=+ra.dataset.rvadd,msg=document.getElementById('rvM');
+  const a=document.getElementById('rvA').value.trim(),r=Math.min(5,Math.max(1,+document.getElementById('rvR').value||5)),t=document.getElementById('rvT').value.trim();
+  const f=document.getElementById('rvP').files[0];
+  if(!a||!t){msg.textContent='Enter a name and the review.';return}
+  msg.textContent='Saving…';
+  (async()=>{try{const url=f?await upAsset(await fitImage(f)):'';revAddNow(i,a,r,t,url)}catch(err){msg.textContent='Photo upload failed.'}})();
+  return;
+ }
  const hd=e.target.closest('[data-hold]');if(hd){holdSet(+hd.dataset.hold,true);return}
  const rs=e.target.closest('[data-restore]');if(rs){holdSet(+rs.dataset.restore,false);return}
  if(e.target.closest('[data-xadd]')){xpOpen();return}
@@ -1122,7 +1134,7 @@ document.addEventListener('click',e=>{
  if(b){entLang=b.dataset.enl;renderAdmin()}
 });
 
-loadHold(CFG);loadCats(CFG);xpHideDeleted();loadMtx(CFG);loadEnt(CFG);
+loadRev(CFG);loadHold(CFG);loadCats(CFG);xpHideDeleted();loadMtx(CFG);loadEnt(CFG);
 const heroList=()=>{const l=HS.list.filter(x=>x.on!==0&&x.on!==false&&!(x.t==='product'&&!isLive(x.p)));return l.length?l:HS.list.slice(0,1)};
 let lang='en',n=0,tt,cur=0,timer,vt,user=null,lt='in',curView='home',lastView='home';
 const vid={home:'top',shop:'v-shop',club:'v-club',my:'v-my',login:'v-login',cart:'v-cart',admin:'v-admin'};
@@ -1220,14 +1232,35 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const stars=r=>'★'.repeat(r)+'☆'.repeat(5-r);
 let dI=null,dTab='d',memRev=[];
 try{memRev=JSON.parse(localStorage.getItem('wsc-rev')||'[]')}catch(e){}
-const allRevs=i=>[...memRev.filter(x=>x.p===i).reverse(),...(T[lang].rv[i]||[]).map(x=>({...x,sample:1}))];
+function loadRev(c){REV={};const s=(c&&c.rev)||{};Object.keys(s).forEach(k=>{if(Array.isArray(s[k]))REV[+k]=s[k].slice(0,300)})}
+const allRevs=i=>(REV[i]||[]).slice().reverse();
+function revAddNow(i,a,r,t,photo){REV[i]=REV[i]||[];REV[i].push({id:Date.now().toString(36),a:a,r:r,t:t,photo:photo||'',date:new Date().toISOString().slice(0,10)});markDirty();paint();if(dI!==null)renderDetail()}
+function revDel(i,id){REV[i]=(REV[i]||[]).filter(x=>x.id!==id);markDirty();paint();if(dI!==null)renderDetail()}
+function revShare(i,id){
+ const x=(REV[i]||[]).find(y=>y.id===id);if(!x)return;
+ const url=location.origin+location.pathname+'#p'+(i+1);
+ const title=(P[i]&&(T[lang].p[i]||{}).n)||'World Swimming Club';
+ const text=`★${x.r} — ${x.t}`;
+ if(navigator.share){navigator.share({title:title,text:text,url:url}).catch(()=>{})}
+ else if(navigator.clipboard){navigator.clipboard.writeText(title+' '+text+' '+url).then(()=>toast('Link copied')).catch(()=>window.prompt('Copy this link:',url))}
+ else{window.prompt('Copy this link:',url)}
+}
+function revAdminForm(i){
+ if(!adminOK)return '';
+ return `<div class="rf"><h4>Add review (admin)</h4>
+  <label>Name<input id="rvA" maxlength="40"></label>
+  <label>Rating<select id="rvR">${[5,4,3,2,1].map(k=>`<option value="${k}">${'★'.repeat(k)}</option>`).join('')}</select></label>
+  <label>Review<textarea id="rvT" rows="3" maxlength="400"></textarea></label>
+  <label>Photo (optional)<input type="file" id="rvP" accept="image/*"></label>
+  <button class="btn" type="button" data-rvadd="${i}">Add review</button><div class="msg" id="rvM" role="status"></div></div>`;
+}
 function renderDetail(){
- const i=dI,d=T[lang],p=P[i],t=d.p[i],rv=allRevs(i),avg=rv.reduce((a,x)=>a+x.r,0)/rv.length;
+ const i=dI,d=T[lang],p=P[i],t=d.p[i],rv=allRevs(i),avg=rv.length?rv.reduce((a,x)=>a+x.r,0)/rv.length:0;
  let body;
  if(dTab==='d')body=`<p>${(t.l||t.d).replace(/\n/g,'<br>')}</p><ul>${t.s.map(x=>`<li>${x}</li>`).join('')}</ul><figure class="fg"><img src="${IMG[FIG[i][0]]}" alt=""><figcaption>${d[FIG[i][1]]}</figcaption></figure>`;
  else if(dTab==='r')body=`<div class="sum"><b>${avg.toFixed(1)}</b> <span class="st">${stars(Math.round(avg))}</span> <span>${d.revN(rv.length)}</span></div>`
-  +rv.map(x=>`<div class="rev"><div><span class="st">${stars(x.r)}</span> <b>${esc(x.a)}</b>${x.sample?`<em>${d.sample}</em>`:''}</div><p>${esc(x.t)}</p></div>`).join('')
-  +`<form id="rf" class="rf" novalidate><h4>${d.wr}</h4><label>${d.fName}<input id="rn" type="text" maxlength="40"></label><label>${d.fRate}<select id="rr">${[5,4,3,2,1].map(k=>`<option value="${k}">${'★'.repeat(k)}</option>`).join('')}</select></label><label>${d.fText}<textarea id="rt" rows="4" maxlength="500"></textarea></label><button class="btn" type="submit">${d.fSend}</button><div class="msg" id="rm" role="status"></div><small>${d.noteRev}</small></form>`;
+  +rv.map(x=>`<div class="rev"><div><span class="st">${stars(x.r)}</span> <b>${esc(x.a)}</b> <span class="mute">${esc(x.date||'')}</span></div>${x.photo?`<img src="${x.photo}" alt="" style="width:100%;max-width:340px;margin:10px 0;display:block;background:#cfcbc1">`:''}<p>${esc(x.t)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ubtn" data-rvshare="${i}|${x.id}">Share</button>${adminOK?`<button class="ubtn" data-rvdel="${i}|${x.id}">Delete</button>`:''}</div></div>`).join('')
+  +revAdminForm(i);
  else body=`<h4>${d.cH}</h4><p>${d.cP}</p><table class="ct">${[[d.coName,'World Swimming Club'],[d.rep,d.tba],[d.reg,d.tba],[d.addr,d.tba],[d.mail,'support@worldswimmingclub.example']].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`;
  $('detail').innerHTML=`<button class="back" data-back>← ${d.back}</button>${adminOK?`<button class="ubtn" data-edit="1" style="margin-left:14px">${edOpen?"Close edit":"Edit"}</button>`:''}
  <div class="dgrid"><div class="stage"><img src="${IMG[p.k+'B']}" alt="${t.n}"><span class="cap">${d.figBack}</span></div>
@@ -1621,7 +1654,7 @@ async function ghPut(path,b64,msg,sha){
 async function ghSave(){
  if(busy||!adminOK||!GH)return;busy=true;const a=AT();setMsg(a.saving);
  try{
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.rev=REV;draft.ht=HTR;draft.hs=HS;
   const cfg=clone(draft),files=[],MIME={'image/webp':'webp','image/jpeg':'jpg','image/png':'png','video/mp4':'mp4','video/webm':'webm','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/aac':'aac','audio/webm':'webm'};
   let n=0;
   const walk=o=>{for(const k in o){const v=o[k];
@@ -1702,7 +1735,7 @@ function applyLayout(){
 function discardDraft(silent){
  draft=clone(CFG);dirty=false;
  Object.keys(IMG).forEach(k=>delete IMG[k]);Object.assign(IMG,CFG.img);CLIPS=draft.clips;
- loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();loadHold(CFG);loadCats(CFG);xpHideDeleted();loadMtx(CFG);loadEnt(CFG);renderCatNav();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
+ loadProd(CFG);loadHero(CFG);invLoad(CFG);loadIntro(CFG);loadLogo(CFG);applyLogo();loadMenu(CFG);applyMenu();loadRev(CFG);loadHold(CFG);loadCats(CFG);xpHideDeleted();loadMtx(CFG);loadEnt(CFG);renderCatNav();tracks=JSON.parse(JSON.stringify(CFG.music||DEFMUS));mIdx=Math.min(mIdx,Math.max(0,tracks.length-1));if(!tracks.length){mStop();mPlaying=false}else if(mPlaying)mStart();
  applyLayout();applyHeroPos();paint();renderBar();renderMusic();if(!silent)renderAdmin();
 }
 function renderAdmin(){
@@ -1816,7 +1849,7 @@ async function savePublish(){
  if(busy||!adminOK)return;busy=true;const a=AT();let mb='';setMsg(a.saving);
  try{
   const art=window.claude&&window.claude.use?await window.claude.use('artifact'):null;if(!art)throw{code:'not_writer'};
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.rev=REV;draft.ht=HTR;draft.hs=HS;
   const html=buildHtml(draft);mb=(html.length/1048576).toFixed(1);
   try{sessionStorage.setItem('wsc-admin','1')}catch(e){}
   setMsg(a.saving+' ('+mb+' MB)');
