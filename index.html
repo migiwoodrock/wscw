@@ -933,7 +933,7 @@ const LOGOK=['intro','gate','slide','head','foot'];
 const clampN=(v,a,b,d)=>{const x=Number(v);return isFinite(x)?Math.min(b,Math.max(a,x)):d};
 function loadIntro(c){
  const src=(c&&c.intro)||{};
- INTRO={at:[0,1,2].map(k=>clampN((src.at||[])[k],0,10,[0.3,1.5,2.7][k])),la:clampN(src.la,0,10,4.1),iw:{}};
+ INTRO={bgT:(src.bgT==='video'?'video':'photo'),bgS:String(src.bgS||''),at:[0,1,2].map(k=>clampN((src.at||[])[k],0,10,[0.3,1.5,2.7][k])),la:clampN(src.la,0,10,4.1),iw:{}};
  ['en','ja'].forEach(l=>{
   const base=T[l].iw.map(x=>[x[0],x[1]]);
   const s=(src.iw&&src.iw[l])||null;
@@ -956,6 +956,24 @@ function introChange(t){
  else return false;
  markDirty();paint();renderAdmin();return true;
 }
+function introBgHTML(i){
+ if(INTRO&&INTRO.bgS){
+  if(INTRO.bgT==='video')return `<video class="bk" src="${escH(INTRO.bgS)}" muted loop playsinline autoplay style="object-fit:cover;padding:0"></video>`;
+  return `<img class="bk" src="${escH(INTRO.bgS)}" alt="" style="object-fit:cover;padding:0">`;
+ }
+ return `<img class="bk" src="${IMG[P[i].k+'B']}" alt="">`;
+}
+async function introBgUpload(f){
+ if(!f)return;
+ const isV=/^video\//.test(f.type),isI=/^image\//.test(f.type);
+ if(!isV&&!isI){toast('Choose a photo or video');return}
+ if(f.size>20*1048576){toast('File is larger than 20 MB');return}
+ try{
+  const url=await upAsset(isV?f:await fitImage(f));
+  INTRO.bgT=isV?'video':'photo';INTRO.bgS=url;
+  markDirty();renderAdmin();
+ }catch(e){toast('Upload failed. Try again.')}
+}
 function introCard(){
  const v=IV[lang]||IV.en,il=introLang||lang;
  const words=[0,1,2].map(k=>{const w=INTRO.iw[il][k]||['',''];return `<div class="ptx"><b>${v.word} ${k+1}</b>
@@ -966,6 +984,7 @@ function introCard(){
   .map(x=>`<label style="display:inline-grid;gap:4px;margin-right:14px;font-size:13px;font-weight:700">${x[1]} (%)<input type="number" min="30" max="200" step="5" data-lk="${x[0]}" value="${LOGO[x[0]]}" class="inum"></label>`).join('');
  return `<div class="acard"><h4>${v.introH}</h4><p>${v.introP}</p>
   <div class="tabs2" role="tablist">${[['en','EN'],['ja','日本語']].map(x=>`<button role="tab" data-ial="${x[0]}" aria-selected="${il===x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="arow" style="flex-wrap:wrap"><b>Intro background</b><span class="mute">${INTRO.bgS?(INTRO.bgT==='video'?'Video':'Photo'):'Default hoodie photo'}</span><label class="ubtn">Upload photo or video<input type="file" id="introBg" accept="image/*,video/*" hidden></label>${INTRO.bgS?'<button class="ubtn" data-introbgclear="1">Use default</button>':''}</div>
   <p><button class="btn" data-replay>Replay intro now</button> <span class="mute">Changes show here right away. Press to play from the start.</span></p>
   ${words}
   <label>${v.logoAt}<input type="number" min="0" max="10" step="0.1" data-ila value="${INTRO.la}" class="inum"></label>
@@ -1132,6 +1151,7 @@ function entCard(){
 document.addEventListener('click',e=>{
  if(!adminOK)return;
  if(e.target.closest('[data-replay]')){startIntro(introI);return}
+ if(e.target.closest('[data-introbgclear]')){INTRO.bgS='';INTRO.bgT='photo';markDirty();renderAdmin();return}
  const b=e.target.closest('[data-enl]');
  if(b){entLang=b.dataset.enl;renderAdmin()}
 });
@@ -1385,10 +1405,10 @@ function startIntro(i,cb){ introI=i;
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.hidden=true;if(introCb)introDone();else enter();return}
  const d=T[lang];
  el.className='';el.hidden=false;document.body.style.overflow='hidden';
- el.innerHTML=`<img class="bk" src="${IMG[P[i].k+'B']}" alt=""><div>${d.iw.map((w,k)=>`<div class="wd" style="animation-delay:${INTRO.at[k]}s"><b class="disp${w[0].length>14?' lg2':''}">${w[0]}</b><span>${w[1]}</span></div>`).join('')}</div><div class="fl" style="animation-delay:${INTRO.la}s"></div><div class="lg" style="animation-delay:${INTRO.la}s"><img src="${IMG.main}" alt="World Swimming Club"><p>${d.iT}</p></div><button class="skip" data-skip>${d.skip}</button>`;
+ el.innerHTML=`${introBgHTML(i)}<div>${d.iw.map((w,k)=>`<div class="wd" style="animation-delay:${INTRO.at[k]}s"><b class="disp${w[0].length>14?' lg2':''}">${w[0]}</b><span>${w[1]}</span></div>`).join('')}</div><div class="fl" style="animation-delay:${INTRO.la}s"></div><div class="lg" style="animation-delay:${INTRO.la}s"><img src="${IMG.main}" alt="World Swimming Club"><p>${d.iT}</p></div><button class="skip" data-skip>${d.skip}</button>`;
  it=setTimeout(endIntro,(INTRO.la+2.6)*1000);
 }
-function endIntro(){clearTimeout(it);const el=$('intro');if(el.hidden||el.classList.contains('out'))return;el.classList.add('out');document.body.style.overflow='';setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true},950);if(introCb)introDone();else enter()}
+function endIntro(){clearTimeout(it);const el=$('intro');el.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});if(el.hidden||el.classList.contains('out'))return;el.classList.add('out');document.body.style.overflow='';setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true},950);if(introCb)introDone();else enter()}
 function enter(){const dt=$('detail');dt.classList.remove('enter');void dt.offsetWidth;dt.classList.add('enter');setTimeout(()=>dt.classList.remove('enter'),4500)}
 $('intro').addEventListener('click',e=>{if(e.target.closest('[data-skip]'))endIntro()});
 $('cs').value=cc;document.body.dataset.cur=cc;
@@ -1740,7 +1760,7 @@ async function ghPut(path,b64,msg,sha){
 async function ghSave(){
  if(busy||!adminOK||!GH)return;busy=true;const a=AT();setMsg(a.saving);
  try{
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.rev=REV;draft.look=LOOK;draft.homeV=2;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw,bgT:INTRO.bgT,bgS:INTRO.bgS};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.rev=REV;draft.look=LOOK;draft.homeV=2;draft.ht=HTR;draft.hs=HS;
   const cfg=clone(draft),files=[],MIME={'image/webp':'webp','image/jpeg':'jpg','image/png':'png','video/mp4':'mp4','video/webm':'webm','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/aac':'aac','audio/webm':'webm'};
   let n=0;
   const walk=o=>{for(const k in o){const v=o[k];
@@ -1935,7 +1955,7 @@ async function savePublish(){
  if(busy||!adminOK)return;busy=true;const a=AT();let mb='';setMsg(a.saving);
  try{
   const art=window.claude&&window.claude.use?await window.claude.use('artifact'):null;if(!art)throw{code:'not_writer'};
-  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.rev=REV;draft.look=LOOK;draft.homeV=2;draft.ht=HTR;draft.hs=HS;
+  draft.music=tracks.map(x=>Object.assign({},x));draft.pt=PTR;draft.pr=P.map(p=>p.pr);draft.inv=INV;draft.orders=ORD;draft.intro={at:INTRO.at,la:INTRO.la,iw:INTRO.iw,bgT:INTRO.bgT,bgS:INTRO.bgS};draft.logo=LOGO;draft.menu=MENU;draft.cats=CATS;draft.pcat=PCAT;draft.mtx=MTX;draft.pvis=PVIS;draft.ent=ENT;draft.xp=XP;draft.hold=HOLD;draft.rev=REV;draft.look=LOOK;draft.homeV=2;draft.ht=HTR;draft.hs=HS;
   const html=buildHtml(draft);mb=(html.length/1048576).toFixed(1);
   try{sessionStorage.setItem('wsc-admin','1')}catch(e){}
   setMsg(a.saving+' ('+mb+' MB)');
@@ -1961,6 +1981,7 @@ document.addEventListener('click',e=>{
 });
 $('v-admin').addEventListener('change',e=>{
  const t=e.target;if(!adminOK)return;
+ if(t.id==='introBg'){introBgUpload(t.files&&t.files[0]);t.value='';return}
  if(lookChange(t))return;
  if(entChange(t))return;
  if(catChange(t))return;
